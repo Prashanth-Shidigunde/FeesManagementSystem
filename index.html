@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17365d" />
+    <title>College Fee Manager — Interactive Demo</title>
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #182230;
+        background: #f4f6fa;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .app-shell { min-height: 100vh; }
+      .topbar {
+        height: 72px;
+        background: #fff;
+        border-bottom: 1px solid #e7ebf1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 max(24px, calc((100vw - 1440px) / 2));
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .brand, .account { display: flex; align-items: center; gap: 12px; }
+      .brand strong, .brand span { display: block; }
+      .brand strong { font-size: 14px; }
+      .brand span { color: #788497; font-size: 12px; margin-top: 3px; }
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #17365d;
+        color: white;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .brand-mark.small { width: 36px; height: 36px; border-radius: 10px; font-size: 12px; }
+      .account { font-size: 12px; color: #697586; }
+      .demo-pill {
+        background: #eaf1fb;
+        color: #17365d;
+        border: 1px solid #d1e0f3;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .main-content { max-width: 1440px; margin: 0 auto; padding: 34px 28px 28px; }
+      .page-heading, .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+      .page-heading { margin-bottom: 24px; }
+      .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #7c899b; margin: 0 0 7px; }
+      .page-heading h1 { font-size: 27px; letter-spacing: -0.7px; margin: 0; }
+      .muted { color: #7b8797; font-size: 13px; margin: 6px 0 0; }
+      .primary, .outline, .ghost {
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-weight: 650;
+        font-size: 13px;
+        border: 1px solid transparent;
+      }
+      .primary { background: #17365d; color: #fff; }
+      .primary:hover { background: #234b7a; }
+      .primary:disabled { opacity: 0.65; cursor: wait; }
+      .outline { background: #fff; border-color: #d8dee8; color: #344256; }
+      .outline:hover, .ghost:hover { background: #f3f6fa; }
+      .ghost { background: transparent; color: #4c596c; border-color: transparent; }
+      .full { width: 100%; margin-top: 10px; }
+      .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+      .stat-card {
+        background: #fff;
+        border: 1px solid #e7ebf1;
+        border-radius: 12px;
+        padding: 19px 20px;
+        min-height: 116px;
+      }
+      .stat-card span, .stat-card small { display: block; color: #788497; font-size: 12px; }
+      .stat-card strong { display: block; font-size: 24px; letter-spacing: -0.6px; margin: 9px 0 5px; }
+      .stat-card small { font-size: 11px; }
+      .panel { background: #fff; border: 1px solid #e7ebf1; border-radius: 12px; overflow: hidden; }
+      .panel-heading { padding: 20px 20px 16px; }
+      .panel-heading h2 { font-size: 17px; margin: 0; }
+      .panel-heading .muted { font-size: 11px; }
+      .filters {
+        padding: 0 20px 17px;
+        display: grid;
+        grid-template-columns: minmax(210px, 1.8fr) repeat(4, minmax(135px, 1fr)) auto;
+        gap: 9px;
+      }
+      .filters input, .filters select, .form-grid input, .form-grid select, .login-card input {
+        width: 100%;
+        border: 1px solid #dce2eb;
+        border-radius: 7px;
+        padding: 10px 11px;
+        background: white;
+        color: #283548;
+        font-size: 12px;
+        min-width: 0;
+      }
+      .filters input:focus, .filters select:focus, .form-grid input:focus, .form-grid select:focus, .login-card input:focus {
+        outline: 2px solid #bdd0e6;
+        border-color: #56779c;
+      }
+      .reset { padding: 8px 10px; }
+      .table-wrap { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; min-width: 1000px; text-align: left; }
+      th {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.55px;
+        color: #7a8798;
+        background: #f8f9fb;
+        font-weight: 750;
+        padding: 12px 13px;
+        border-top: 1px solid #edf0f4;
+        border-bottom: 1px solid #edf0f4;
+      }
+      td {
+        font-size: 12px;
+        padding: 14px 13px;
+        border-bottom: 1px solid #eef1f5;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+      td strong { font-size: 12px; font-weight: 700; }
+      .subline { display: block; color: #7d8999; font-size: 10px; margin-top: 5px; }
+      .due { color: #ad4b28; font-weight: 700; }
+      .status { display: inline-block; border-radius: 30px; padding: 5px 9px; font-size: 10px; font-weight: 750; }
+      .status.paid { background: #e7f6ee; color: #18764a; }
+      .status.partial { background: #fff3da; color: #9a6400; }
+      .status.unpaid { background: #fdebea; color: #b43c35; }
+      .actions { display: flex; gap: 5px; }
+      .actions button {
+        border: 0;
+        background: #f1f4f8;
+        color: #405168;
+        border-radius: 5px;
+        padding: 6px 7px;
+        font-size: 10px;
+      }
+      .actions button:hover { background: #e5ebf3; }
+      .actions .danger-text { color: #b43c35; background: transparent; }
+      .actions .danger-text:hover { background: #fdebea; }
+      .table-footer { display: flex; justify-content: space-between; padding: 12px 20px; color: #8792a1; font-size: 10px; }
+      .empty { text-align: center; color: #8994a3; padding: 36px 16px; }
+      footer {
+        padding: 18px 2px;
+        color: #9aa4b1;
+        font-size: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .alert {
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        margin: 12px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .alert button { border: 0; background: transparent; font-size: 18px; color: inherit; line-height: 1; }
+      .alert.error { background: #fff0ef; color: #a6342d; border: 1px solid #f6d4d1; }
+      .alert.success { background: #eaf7ef; color: #247147; border: 1px solid #ccebd8; }
+      .login-wrap {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: linear-gradient(140deg, #edf2f8, #f8fafc);
+      }
+      .login-card {
+        width: min(100%, 400px);
+        padding: 34px;
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 16px;
+        box-shadow: 0 16px 50px #17365d12;
+      }
+      .login-card .brand-mark { margin-bottom: 22px; }
+      .login-card h1 { font-size: 24px; letter-spacing: -0.6px; margin: 0; }
+      .login-card label, .form-grid label { display: block; font-size: 11px; color: #526074; font-weight: 650; margin-top: 17px; }
+      .login-card input { margin-top: 7px; padding: 12px; }
+      .tiny { font-size: 11px; text-align: center; margin-top: 18px; line-height: 1.5; }
+      .demo-credentials {
+        margin-top: 14px;
+        background: #f4f7fb;
+        border: 1px solid #dfe7f2;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 11px;
+        color: #415269;
+        line-height: 1.5;
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: #17243870;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        z-index: 10;
+        overflow-y: auto;
+      }
+      .modal-card {
+        background: #fff;
+        border-radius: 14px;
+        width: min(100%, 650px);
+        padding: 24px;
+        box-shadow: 0 24px 80px #101c2d40;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+      }
+      .modal-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+      .modal-heading h2 { font-size: 20px; margin: 0; letter-spacing: -0.4px; }
+      .icon-button {
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 7px;
+        background: #f0f3f7;
+        color: #536174;
+        font-size: 22px;
+        line-height: 1;
+      }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+      .form-grid label { margin-top: 12px; }
+      .form-grid input, .form-grid select { display: block; margin-top: 7px; padding: 10px; }
+      .form-grid .wide { grid-column: 1 / -1; }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid #edf0f4;
+      }
+      .student-summary { background: #f6f8fb; border-radius: 8px; padding: 13px; margin-bottom: 15px; }
+      .student-summary strong, .student-summary span, .student-summary b { display: block; }
+      .student-summary span { font-size: 11px; color: #778497; margin-top: 4px; }
+      .student-summary b { font-size: 12px; margin-top: 9px; color: #a34b25; }
+      .history-list { border-top: 1px solid #edf0f4; }
+      .history-row {
+        padding: 13px 2px;
+        border-bottom: 1px solid #edf0f4;
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        font-size: 11px;
+      }
+      .history-row strong, .history-row span, .history-row small { display: block; }
+      .history-row span, .history-row small { color: #7d8999; margin-top: 4px; }
+      .history-row > span { max-width: 45%; text-align: right; }
+      @media (max-width: 1050px) {
+        .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .filters .search { grid-column: span 2; }
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 650px) {
+        .topbar { padding: 0 15px; height: 64px; }
+        .account > span, .demo-pill { display: none; }
+        .main-content { padding: 24px 14px; }
+        .page-heading { align-items: flex-start; }
+        .page-heading h1 { font-size: 22px; }
+        .page-heading .primary { white-space: nowrap; padding: 9px 10px; font-size: 11px; }
+        .stats-grid { gap: 9px; }
+        .stat-card { padding: 14px; min-height: 105px; }
+        .stat-card strong { font-size: 18px; }
+        .filters { padding: 0 12px 13px; grid-template-columns: 1fr 1fr; }
+        .filters .search { grid-column: 1 / -1; }
+        .panel-heading { padding: 16px 12px; }
+        .table-footer { padding: 11px 12px; }
+        .modal-card { padding: 18px; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .wide { grid-column: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'cfm_demo_db_v1';
+        const SESSION_EMAIL_KEY = 'cfm_demo_email';
+
+        const INITIAL_SEED = {
+          nextStudentId: 9,
+          nextPaymentId: 12,
+          students: [
+            {
+              id: 1,
+              admission_no: 'ANU-2026-001',
+              full_name: 'Aarav Sharma',
+              mobile: '9876543210',
+              university: 'Acharya Nagarjuna University',
+              course: 'B.Com (Computers)',
+              academic_year: '2026-27',
+              study_year: 2,
+              semester: 4,
+              total_fee: 45000
+            },
+            {
+              id: 2,
+              admission_no: 'ANU-2026-014',
+              full_name: 'Divya Reddy',
+              mobile: '9848012345',
+              university: 'Acharya Nagarjuna University',
+              course: 'BCA',
+              academic_year: '2026-27',
+              study_year: 1,
+              semester: 2,
+              total_fee: 52000
+            },
+            {
+              id: 3,
+              admission_no: 'AU-2026-108',
+              full_name: 'Karthik Varma',
+              mobile: '9912345678',
+              university: 'Andhra University',
+              course: 'B.Tech CSE',
+              academic_year: '2026-27',
+              study_year: 3,
+              semester: 5,
+              total_fee: 95000
+            },
+            {
+              id: 4,
+              admission_no: 'AU-2026-119',
+              full_name: 'Sneha Nair',
+              mobile: '9701234567',
+              university: 'Andhra University',
+              course: 'MCA',
+              academic_year: '2026-27',
+              study_year: 1,
+              semester: 1,
+              total_fee: 72000
+            },
+            {
+              id: 5,
+              admission_no: 'OU-2025-042',
+              full_name: 'Mohammed Irfan',
+              mobile: '9654321098',
+              university: 'Osmania University',
+              course: 'MBA',
+              academic_year: '2025-26',
+              study_year: 2,
+              semester: 4,
+              total_fee: 110000
+            },
+            {
+              id: 6,
+              admission_no: 'OU-2026-073',
+              full_name: 'Priya Deshmukh',
+              mobile: '9823456781',
+              university: 'Osmania University',
+              course: 'B.Sc Data Science',
+              academic_year: '2026-27',
+              study_year: 2,
+              semester: 3,
+              total_fee: 58000
+            },
+            {
+              id: 7,
+              admission_no: 'JNTU-2026-205',
+              full_name: 'Rohan Kulkarni',
+              mobile: '9885098765',
+              university: 'JNTU Hyderabad',
+              course: 'B.Tech ECE',
+              academic_year: '2026-27',
+              study_year: 4,
+              semester: 7,
+              total_fee: 98000
+            },
+            {
+              id: 8,
+              admission_no: 'JNTU-2025-189',
+              full_name: 'Ananya Iyer',
+              mobile: '9949112233',
+              university: 'JNTU Hyderabad',
+              course: 'B.Tech CSE',
+              academic_year: '2025-26',
+              study_year: 3,
+              semester: 6,
+              total_fee: 95000
+            }
+          ],
+          payments: [
+            { id: 1, student_id: 1, amount: 25000, payment_date: '2026-07-10', payment_mode: 'UPI', reference: 'UPI-61928374', notes: 'First installment' },
+            { id: 2, student_id: 1, amount: 20000, payment_date: '2026-09-14', payment_mode: 'Bank transfer', reference: 'NEFT-883920', notes: 'Final semester balance' },
+            { id: 3, student_id: 2, amount: 30000, payment_date: '2026-08-03', payment_mode: 'UPI', reference: 'UPI-77412091', notes: 'Admission fee + tuition' },
+            { id: 4, student_id: 3, amount: 50000, payment_date: '2026-07-22', payment_mode: 'Bank transfer', reference: 'IMPS-442918', notes: 'Semester 5 part payment' },
+            { id: 5, student_id: 3, amount: 20000, payment_date: '2026-10-05', payment_mode: 'Card', reference: 'POS-99104', notes: 'Lab & exam fee installment' },
+            { id: 6, student_id: 5, amount: 60000, payment_date: '2025-08-19', payment_mode: 'Bank transfer', reference: 'RTGS-120491', notes: 'Term 1 tuition' },
+            { id: 7, student_id: 5, amount: 50000, payment_date: '2026-01-12', payment_mode: 'Cheque', reference: 'CHQ-550192', notes: 'Cleared via SBI' },
+            { id: 8, student_id: 6, amount: 25000, payment_date: '2026-08-29', payment_mode: 'Cash', reference: 'RCPT-2026-88', notes: 'Counter receipt' },
+            { id: 9, student_id: 7, amount: 98000, payment_date: '2026-07-15', payment_mode: 'Bank transfer', reference: 'NEFT-309184', notes: 'Full annual fee' },
+            { id: 10, student_id: 8, amount: 45000, payment_date: '2025-09-02', payment_mode: 'UPI', reference: 'UPI-10294481', notes: 'Partial tuition' }
+          ]
+        };
+
+        function clone(obj) {
+          return JSON.parse(JSON.stringify(obj));
+        }
+
+        function loadDb() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed.students) && Array.isArray(parsed.payments)) return parsed;
+            }
+          } catch (_) {}
+          const fresh = clone(INITIAL_SEED);
+          saveDb(fresh);
+          return fresh;
+        }
+
+        function saveDb(db) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        let db = loadDb();
+
+        const state = {
+          email: sessionStorage.getItem(SESSION_EMAIL_KEY) || '',
+          loginEmail: 'admin@yourcollege.edu',
+          loginPassword: 'demo-password-123',
+          error: '',
+          notice: '',
+          filters: { university: '', course: '', academic_year: '', status: '', search: '' },
+          modal: null
+        };
+
+        const money = value =>
+          new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value || 0));
+
+        const today = () => new Date().toISOString().slice(0, 10);
+
+        const ordinal = n => (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+
+        function escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function cleanText(value, max = 120) {
+          return typeof value === 'string' ? value.trim().slice(0, max) : '';
+        }
+
+        function computeStudent(s) {
+          const amount_paid = db.payments
+            .filter(p => p.student_id === s.id)
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+          const balance = Math.max(s.total_fee - amount_paid, 0);
+          return { ...s, amount_paid, balance };
+        }
+
+        function getFilteredStudents() {
+          const search = cleanText(state.filters.search, 100).toLowerCase();
+          return db.students
+            .map(computeStudent)
+            .filter(s => {
+              if (state.filters.university && s.university !== state.filters.university) return false;
+              if (state.filters.course && s.course !== state.filters.course) return false;
+              if (state.filters.academic_year && s.academic_year !== state.filters.academic_year) return false;
+              if (search) {
+                const hit =
+                  s.full_name.toLowerCase().includes(search) ||
+                  s.admission_no.toLowerCase().includes(search) ||
+                  s.mobile.toLowerCase().includes(search);
+                if (!hit) return false;
+              }
+              if (state.filters.status === 'paid' && !(s.amount_paid >= s.total_fee)) return false;
+              if (state.filters.status === 'unpaid' && !(s.amount_paid === 0 && s.total_fee > 0)) return false;
+              if (state.filters.status === 'partial' && !(s.amount_paid > 0 && s.amount_paid < s.total_fee)) return false;
+              return true;
+            })
+            .sort((a, b) =>
+              a.university.localeCompare(b.university) ||
+              a.course.localeCompare(b.course) ||
+              a.full_name.localeCompare(b.full_name)
+            );
+        }
+
+        function getSummary() {
+          const all = db.students.map(computeStudent);
+          return {
+            student_count: all.length,
+            total_fee: all.reduce((sum, s) => sum + s.total_fee, 0),
+            collected: all.reduce((sum, s) => sum + s.amount_paid, 0),
+            outstanding: all.reduce((sum, s) => sum + s.balance, 0)
+          };
+        }
+
+        function getOptions() {
+          const uniqueSorted = (arr, desc = false) =>
+            [...new Set(arr)].sort((a, b) => (desc ? b.localeCompare(a) : a.localeCompare(b)));
+          return {
+            universities: uniqueSorted(db.students.map(s => s.university)),
+            courses: uniqueSorted(db.students.map(s => s.course)),
+            academicYears: uniqueSorted(db.students.map(s => s.academic_year), true)
+          };
+        }
+
+        function validateStudent(body) {
+          const student = {
+            admission_no: cleanText(body.admission_no, 40),
+            full_name: cleanText(body.full_name, 120),
+            mobile: cleanText(body.mobile, 20),
+            university: cleanText(body.university, 120),
+            course: cleanText(body.course, 100),
+            academic_year: cleanText(body.academic_year, 20),
+            study_year: Number(body.study_year),
+            semester: Number(body.semester),
+            total_fee: Number(body.total_fee)
+          };
+          if (Object.values(student).some(v => v === '' || v === undefined || (typeof v === 'number' && !Number.isFinite(v)))) {
+            return { error: 'Please complete every student field.' };
+          }
+          if (!/^[0-9+()\-\s]{7,20}$/.test(student.mobile)) {
+            return { error: 'Enter a valid mobile number.' };
+          }
+          if (!Number.isInteger(student.study_year) || student.study_year < 1 || student.study_year > 6) {
+            return { error: 'Study year must be between 1 and 6.' };
+          }
+          if (!Number.isInteger(student.semester) || student.semester < 1 || student.semester > 12) {
+            return { error: 'Semester must be between 1 and 12.' };
+          }
+          if (student.total_fee < 0 || student.total_fee > 100000000) {
+            return { error: 'Enter a valid total fee.' };
+          }
+          return { student };
+        }
+
+        // --- Minimal Offline OOXML (.xlsx) Generator (No CDN required) ---
+        const crcTable = (() => {
+          const table = new Uint32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+            table[n] = c >>> 0;
+          }
+          return table;
+        })();
+
+        function crc32(bytes) {
+          let c = 0xffffffff;
+          for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+          return (c ^ 0xffffffff) >>> 0;
+        }
+
+        function createZip(entries) {
+          const encoder = new TextEncoder();
+          const localParts = [];
+          const centralParts = [];
+          let offset = 0;
+
+          for (const entry of entries) {
+            const nameBytes = encoder.encode(entry.name);
+            const dataBytes = typeof entry.data === 'string' ? encoder.encode(entry.data) : entry.data;
+            const crc = crc32(dataBytes);
+            const size = dataBytes.length;
+
+            const local = new Uint8Array(30 + nameBytes.length);
+            const lv = new DataView(local.buffer);
+            lv.setUint32(0, 0x04034b50, true);
+            lv.setUint16(4, 20, true);
+            lv.setUint16(6, 0x0800, true);
+            lv.setUint16(8, 0, true);
+            lv.setUint16(10, 0, true);
+            lv.setUint16(12, 0, true);
+            lv.setUint32(14, crc, true);
+            lv.setUint32(18, size, true);
+            lv.setUint32(22, size, true);
+            lv.setUint16(26, nameBytes.length, true);
+            lv.setUint16(28, 0, true);
+            local.set(nameBytes, 30);
+
+            localParts.push(local, dataBytes);
+
+            const central = new Uint8Array(46 + nameBytes.length);
+            const cv = new DataView(central.buffer);
+            cv.setUint32(0, 0x02014b50, true);
+            cv.setUint16(4, 20, true);
+            cv.setUint16(6, 20, true);
+            cv.setUint16(8, 0x0800, true);
+            cv.setUint16(10, 0, true);
+            cv.setUint16(12, 0, true);
+            cv.setUint16(14, 0, true);
+            cv.setUint32(16, crc, true);
+            cv.setUint32(20, size, true);
+            cv.setUint32(24, size, true);
+            cv.setUint16(28, nameBytes.length, true);
+            cv.setUint16(30, 0, true);
+            cv.setUint16(32, 0, true);
+            cv.setUint16(34, 0, true);
+            cv.setUint16(36, 0, true);
+            cv.setUint32(38, 0, true);
+            cv.setUint32(42, offset, true);
+            central.set(nameBytes, 46);
+
+            centralParts.push(central);
+            offset += local.length + dataBytes.length;
+          }
+
+          const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+          const eocd = new Uint8Array(22);
+          const ev = new DataView(eocd.buffer);
+          ev.setUint32(0, 0x06054b50, true);
+          ev.setUint16(4, 0, true);
+          ev.setUint16(6, 0, true);
+          ev.setUint16(8, entries.length, true);
+          ev.setUint16(10, entries.length, true);
+          ev.setUint32(12, centralSize, true);
+          ev.setUint32(16, offset, true);
+          ev.setUint16(20, 0, true);
+
+          return new Blob([...localParts, ...centralParts, eocd], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          });
+        }
+
+        function xmlEscape(val) {
+          return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function colLetter(index) {
+          let s = '';
+          let n = index + 1;
+          while (n > 0) {
+            const rem = (n - 1) % 26;
+            s = String.fromCharCode(65 + rem) + s;
+            n = Math.floor((n - 1) / 26);
+          }
+          return s;
+        }
+
+        function exportExcel() {
+          const rows = getFilteredStudents();
+          const headers = [
+            'Sl. No.', 'Admission / Roll No.', 'Student Name', 'Mobile Number',
+            'University', 'Course', 'Academic Year', 'Study Year',
+            'Semester', 'Total Fee (₹)', 'Amount Paid (₹)', 'Balance (₹)', 'Fee Status'
+          ];
+          const widths = [9, 22, 28, 18, 28, 20, 16, 12, 11, 16, 17, 16, 14];
+
+          const cellStr = (ref, text, style = 0) =>
+            `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${xmlEscape(text)}</t></is></c>`;
+          const cellNum = (ref, num, style = 0) =>
+            `<c r="${ref}" s="${style}"><v>${Number(num)}</v></c>`;
+
+          let sheetRows = `<row r="1" ht="24" customHeight="1">${headers
+            .map((h, i) => cellStr(`${colLetter(i)}1`, h, 1))
+            .join('')}</row>`;
+
+          rows.forEach((r, idx) => {
+            const rowNum = idx + 2;
+            const status = r.amount_paid >= r.total_fee ? 'Paid' : r.amount_paid > 0 ? 'Partial' : 'Unpaid';
+            const cells = [
+              cellNum(`A${rowNum}`, idx + 1, 0),
+              cellStr(`B${rowNum}`, r.admission_no, 0),
+              cellStr(`C${rowNum}`, r.full_name, 0),
+              cellStr(`D${rowNum}`, r.mobile, 0),
+              cellStr(`E${rowNum}`, r.university, 0),
+              cellStr(`F${rowNum}`, r.course, 0),
+              cellStr(`G${rowNum}`, r.academic_year, 0),
+              cellNum(`H${rowNum}`, r.study_year, 0),
+              cellNum(`I${rowNum}`, r.semester, 0),
+              cellNum(`J${rowNum}`, r.total_fee, 2),
+              cellNum(`K${rowNum}`, r.amount_paid, 2),
+              cellNum(`L${rowNum}`, r.balance, 2),
+              cellStr(`M${rowNum}`, status, 0)
+            ];
+            sheetRows += `<row r="${rowNum}">${cells.join('')}</row>`;
+          });
+
+          const colsXml = widths
+            .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
+            .join('');
+
+          const sheetXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+            `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+            `<cols>${colsXml}</cols>` +
+            `<sheetData>${sheetRows}</sheetData>` +
+            `<autoFilter ref="A1:M1"/>` +
+            `</worksheet>`;
+
+          const stylesXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+            `<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;₹&quot;#,##0.00"/></numFmts>` +
+            `<fonts count="2">` +
+            `<font><sz val="11"/><name val="Calibri"/></font>` +
+            `<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>` +
+            `</fonts>` +
+            `<fills count="3">` +
+            `<fill><patternFill patternType="none"/></fill>` +
+            `<fill><patternFill patternType="gray125"/></fill>` +
+            `<fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/></patternFill></fill>` +
+            `</fills>` +
+            `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+            `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+            `<cellXfs count="3">` +
+            `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+            `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>` +
+            `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+            `</cellXfs>` +
+            `</styleSheet>`;
+
+          const workbookXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+            `<sheets><sheet name="Student Fees" sheetId="1" r:id="rId1"/></sheets>` +
+            `</workbook>`;
+
+          const workbookRelsXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+            `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+            `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+            `</Relationships>`;
+
+          const relsXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+            `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+            `</Relationships>`;
+
+          const contentTypesXml =
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+            `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+            `<Default Extension="xml" ContentType="application/xml"/>` +
+            `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+            `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+            `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+            `</Types>`;
+
+          const blob = createZip([
+            { name: '[Content_Types].xml', data: contentTypesXml },
+            { name: '_rels/.rels', data: relsXml },
+            { name: 'xl/workbook.xml', data: workbookXml },
+            { name: 'xl/_rels/workbook.xml.rels', data: workbookRelsXml },
+            { name: 'xl/styles.xml', data: stylesXml },
+            { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+          ]);
+
+          const safe = (cleanText(state.filters.university, 50) || 'all-universities')
+            .replace(/[^a-z0-9]+/gi, '-')
+            .toLowerCase();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `student-fees-${safe}.xlsx`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          state.notice = `Exported ${rows.length} student record${rows.length === 1 ? '' : 's'} to student-fees-${safe}.xlsx.`;
+          render();
+        }
+
+        // --- Render ---
+        function render() {
+          const root = document.getElementById('root');
+          if (!state.email) {
+            root.innerHTML = `
+              <main class="login-wrap">
+                <form class="login-card" id="login-form">
+                  <div class="brand-mark">CF</div>
+                  <p class="eyebrow">COLLEGE ADMINISTRATION · DEMO</p>
+                  <h1>College Fee Manager</h1>
+                  <p class="muted">Sign in to manage student records and university fee payments.</p>
+                  ${state.error ? `<div class="alert error">${escapeHtml(state.error)}</div>` : ''}
+                  <label>
+                    Admin email
+                    <input type="email" id="login-email" value="${escapeHtml(state.loginEmail)}" required autocomplete="username" />
+                  </label>
+                  <label>
+                    Password
+                    <input type="password" id="login-password" value="${escapeHtml(state.loginPassword)}" required autocomplete="current-password" />
+                  </label>
+                  <button class="primary full" type="submit">Sign in</button>
+                  <div class="demo-credentials">
+                    <strong>Standalone Demo Mode:</strong> Credentials are pre-filled (any email &amp; password works). Sample student data is saved locally in your browser.
+                  </div>
+                </form>
+              </main>
+            `;
+            document.getElementById('login-form').addEventListener('submit', e => {
+              e.preventDefault();
+              const email = cleanText(document.getElementById('login-email').value, 160).toLowerCase();
+              const password = document.getElementById('login-password').value;
+              if (!email || password.length < 4) {
+                state.error = 'Enter a valid email and a password of at least 4 characters.';
+                render();
+                return;
+              }
+              state.error = '';
+              state.email = email;
+              sessionStorage.setItem(SESSION_EMAIL_KEY, email);
+              render();
+            });
+            return;
+          }
+
+          const students = getFilteredStudents();
+          const summary = getSummary();
+          const options = getOptions();
+          const filterLabel = [state.filters.university, state.filters.course, state.filters.academic_year, state.filters.status]
+            .filter(Boolean)
+            .join(' · ');
+
+          const rowsHtml = students.length
+            ? students
+                .map(s => {
+                  const status = s.amount_paid >= s.total_fee ? 'Paid' : s.amount_paid > 0 ? 'Partial' : 'Unpaid';
+                  return `
+                    <tr>
+                      <td>
+                        <strong>${escapeHtml(s.full_name)}</strong>
+                        <span class="subline">${escapeHtml(s.admission_no)} · ${escapeHtml(s.mobile)}</span>
+                      </td>
+                      <td>
+                        <strong>${escapeHtml(s.university)}</strong>
+                        <span class="subline">${escapeHtml(s.course)}</span>
+                      </td>
+                      <td>
+                        ${s.study_year}${ordinal(s.study_year)} year
+                        <span class="subline">Semester ${s.semester} · ${escapeHtml(s.academic_year)}</span>
+                      </td>
+                      <td>${money(s.total_fee)}</td>
+                      <td>${money(s.amount_paid)}</td>
+                      <td class="${s.balance > 0 ? 'due' : ''}">${money(s.balance)}</td>
+                      <td><span class="status ${status.toLowerCase()}">${status}</span></td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" title="Record payment" data-action="pay" data-id="${s.id}">＋ Pay</button>
+                          <button type="button" title="Payment history" data-action="history" data-id="${s.id}">History</button>
+                          <button type="button" title="Edit student" data-action="edit" data-id="${s.id}">Edit</button>
+                          <button type="button" class="danger-text" title="Delete student" data-action="delete" data-id="${s.id}">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join('')
+            : `<tr><td colspan="8" class="empty">No students found. Adjust filters or add a student to get started.</td></tr>`;
+
+          root.innerHTML = `
+            <div class="app-shell">
+              <header class="topbar">
+                <div class="brand">
+                  <div class="brand-mark small">CF</div>
+                  <div>
+                    <strong>College Fee Manager</strong>
+                    <span>Student &amp; university fee records</span>
+                  </div>
+                </div>
+                <div class="account">
+                  <span class="demo-pill">Interactive Demo</span>
+                  <span>${escapeHtml(state.email)}</span>
+                  <button type="button" class="ghost" id="reset-demo-btn">Reset demo</button>
+                  <button type="button" class="ghost" id="signout-btn">Sign out</button>
+                </div>
+              </header>
+              <main class="main-content">
+                <div class="page-heading">
+                  <div>
+                    <p class="eyebrow">OVERVIEW</p>
+                    <h1>Fee management</h1>
+                    <p class="muted">Track student fees across universities, courses and semesters.</p>
+                  </div>
+                  <button type="button" class="primary" id="add-student-btn">＋ Add student</button>
+                </div>
+
+                ${state.error ? `<div class="alert error"><span>${escapeHtml(state.error)}</span><button type="button" id="close-error">×</button></div>` : ''}
+                ${state.notice ? `<div class="alert success"><span>${escapeHtml(state.notice)}</span><button type="button" id="close-notice">×</button></div>` : ''}
+
+                <section class="stats-grid">
+                  <div class="stat-card"><span>Total students</span><strong>${summary.student_count}</strong><small>All universities</small></div>
+                  <div class="stat-card"><span>Total fee amount</span><strong>${money(summary.total_fee)}</strong><small>Expected collection</small></div>
+                  <div class="stat-card"><span>Fees collected</span><strong>${money(summary.collected)}</strong><small>Recorded payments</small></div>
+                  <div class="stat-card"><span>Outstanding balance</span><strong>${money(summary.outstanding)}</strong><small>Still to be collected</small></div>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-heading">
+                    <div>
+                      <h2>Student records</h2>
+                      <p class="muted">${students.length} records shown${filterLabel ? ` · ${escapeHtml(filterLabel)}` : ''}</p>
+                    </div>
+                    <button type="button" class="outline" id="export-btn">↓ Export Excel</button>
+                  </div>
+                  <div class="filters">
+                    <input class="search" id="filter-search" placeholder="Search name, admission no. or mobile" value="${escapeHtml(state.filters.search)}" />
+                    <select id="filter-university">
+                      <option value="">All universities</option>
+                      ${options.universities.map(u => `<option value="${escapeHtml(u)}" ${state.filters.university === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
+                    </select>
+                    <select id="filter-course">
+                      <option value="">All courses</option>
+                      ${options.courses.map(c => `<option value="${escapeHtml(c)}" ${state.filters.course === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                    </select>
+                    <select id="filter-year">
+                      <option value="">All academic years</option>
+                      ${options.academicYears.map(y => `<option value="${escapeHtml(y)}" ${state.filters.academic_year === y ? 'selected' : ''}>${escapeHtml(y)}</option>`).join('')}
+                    </select>
+                    <select id="filter-status">
+                      <option value="">All fee statuses</option>
+                      <option value="paid" ${state.filters.status === 'paid' ? 'selected' : ''}>Paid</option>
+                      <option value="partial" ${state.filters.status === 'partial' ? 'selected' : ''}>Partially paid</option>
+                      <option value="unpaid" ${state.filters.status === 'unpaid' ? 'selected' : ''}>Unpaid</option>
+                    </select>
+                    <button type="button" class="ghost reset" id="clear-filters-btn">Clear</button>
+                  </div>
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Student</th>
+                          <th>University / Course</th>
+                          <th>Year / Sem</th>
+                          <th>Total fee</th>
+                          <th>Paid</th>
+                          <th>Balance</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>${rowsHtml}</tbody>
+                    </table>
+                  </div>
+                  <div class="table-footer">
+                    <span>Fee status is calculated automatically from recorded payments.</span>
+                    <span>${students.length} student${students.length === 1 ? '' : 's'}</span>
+                  </div>
+                </section>
+                <footer>
+                  <span>College Fee Manager · Standalone demonstration (data stored locally in browser).</span>
+                </footer>
+              </main>
+              ${renderModalHtml()}
+            </div>
+          `;
+
+          attachDashboardEvents();
+        }
+
+        function renderModalHtml() {
+          if (!state.modal) return '';
+          if (state.modal.type === 'add' || state.modal.type === 'edit') {
+            const s = state.modal.draft || state.modal.student || {};
+            const isEdit = state.modal.type === 'edit';
+            return `
+              <div class="modal-backdrop" id="modal-backdrop">
+                <div class="modal-card">
+                  <form id="student-form">
+                    <div class="modal-heading">
+                      <div>
+                        <p class="eyebrow">STUDENT INFORMATION</p>
+                        <h2>${isEdit ? 'Edit student' : 'Add student'}</h2>
+                      </div>
+                      <button type="button" class="icon-button" id="modal-close">×</button>
+                    </div>
+                    ${state.modal.error ? `<div class="alert error">${escapeHtml(state.modal.error)}</div>` : ''}
+                    <div class="form-grid">
+                      <label>Admission / Roll number<input name="admission_no" value="${escapeHtml(s.admission_no || '')}" required /></label>
+                      <label>Student full name<input name="full_name" value="${escapeHtml(s.full_name || '')}" required /></label>
+                      <label>Mobile number<input name="mobile" value="${escapeHtml(s.mobile || '')}" inputmode="tel" required /></label>
+                      <label>University<input name="university" value="${escapeHtml(s.university || '')}" placeholder="e.g. Acharya Nagarjuna University" required /></label>
+                      <label>Course<input name="course" value="${escapeHtml(s.course || '')}" placeholder="e.g. B.Com, B.Sc, BCA" required /></label>
+                      <label>Academic year<input name="academic_year" value="${escapeHtml(s.academic_year || '2026-27')}" placeholder="2026-27" required /></label>
+                      <label>Study year
+                        <select name="study_year">
+                          ${[1, 2, 3, 4, 5, 6]
+                            .map(n => `<option value="${n}" ${Number(s.study_year || 1) === n ? 'selected' : ''}>${n}${ordinal(n)} year</option>`)
+                            .join('')}
+                        </select>
+                      </label>
+                      <label>Semester
+                        <select name="semester">
+                          ${Array.from({ length: 12 }, (_, i) => i + 1)
+                            .map(n => `<option value="${n}" ${Number(s.semester || 1) === n ? 'selected' : ''}>Semester ${n}</option>`)
+                            .join('')}
+                        </select>
+                      </label>
+                      <label class="wide">Total semester fee (₹)<input name="total_fee" type="number" min="0" step="0.01" value="${s.total_fee ?? ''}" required /></label>
+                    </div>
+                    <div class="modal-actions">
+                      <button type="button" class="outline" id="modal-cancel">Cancel</button>
+                      <button type="submit" class="primary">Save student</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (state.modal.type === 'payment') {
+            const s = state.modal.student;
+            const draft = state.modal.draft || {};
+            const defaultAmount = draft.amount !== undefined ? draft.amount : (s.balance > 0 ? s.balance : '');
+            const defaultDate = draft.payment_date || today();
+            const defaultMode = draft.payment_mode || 'UPI';
+            return `
+              <div class="modal-backdrop" id="modal-backdrop">
+                <div class="modal-card">
+                  <form id="payment-form">
+                    <div class="modal-heading">
+                      <div>
+                        <p class="eyebrow">FEE COLLECTION</p>
+                        <h2>Record payment</h2>
+                      </div>
+                      <button type="button" class="icon-button" id="modal-close">×</button>
+                    </div>
+                    <div class="student-summary">
+                      <strong>${escapeHtml(s.full_name)}</strong>
+                      <span>${escapeHtml(s.admission_no)} · ${escapeHtml(s.university)}</span>
+                      <b>Outstanding: ${money(s.balance)}</b>
+                    </div>
+                    ${state.modal.error ? `<div class="alert error">${escapeHtml(state.modal.error)}</div>` : ''}
+                    <div class="form-grid">
+                      <label>Payment amount (₹)<input name="amount" type="number" min="0.01" max="${s.balance}" step="0.01" value="${escapeHtml(defaultAmount)}" required /></label>
+                      <label>Payment date<input name="payment_date" type="date" value="${escapeHtml(defaultDate)}" required /></label>
+                      <label>Payment mode
+                        <select name="payment_mode">
+                          ${['Cash', 'UPI', 'Bank transfer', 'Card', 'Cheque', 'Other']
+                            .map(m => `<option value="${m}" ${m === defaultMode ? 'selected' : ''}>${m}</option>`)
+                            .join('')}
+                        </select>
+                      </label>
+                      <label>Transaction / receipt reference<input name="reference" value="${escapeHtml(draft.reference || '')}" placeholder="e.g. UPI-123456" /></label>
+                      <label class="wide">Notes (optional)<input name="notes" value="${escapeHtml(draft.notes || '')}" placeholder="e.g. Semester installment" /></label>
+                    </div>
+                    <div class="modal-actions">
+                      <button type="button" class="outline" id="modal-cancel">Cancel</button>
+                      <button type="submit" class="primary">Record payment</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (state.modal.type === 'history') {
+            const s = state.modal.student;
+            const payments = db.payments
+              .filter(p => p.student_id === s.id)
+              .sort((a, b) => b.payment_date.localeCompare(a.payment_date) || b.id - a.id);
+
+            return `
+              <div class="modal-backdrop" id="modal-backdrop">
+                <div class="modal-card">
+                  <div class="modal-heading">
+                    <div>
+                      <p class="eyebrow">PAYMENT RECORD</p>
+                      <h2>${escapeHtml(s.full_name)}</h2>
+                      <p class="muted">${escapeHtml(s.admission_no)} · Paid ${money(s.amount_paid)} of ${money(s.total_fee)}</p>
+                    </div>
+                    <button type="button" class="icon-button" id="modal-close">×</button>
+                  </div>
+                  ${
+                    !payments.length
+                      ? '<p class="empty">No payments recorded yet.</p>'
+                      : `<div class="history-list">${payments
+                          .map(
+                            p => `
+                              <div class="history-row">
+                                <div>
+                                  <strong>${money(p.amount)}</strong>
+                                  <span>${escapeHtml(p.payment_date)} · ${escapeHtml(p.payment_mode)}</span>
+                                  ${p.reference ? `<small>Ref: ${escapeHtml(p.reference)}</small>` : ''}
+                                </div>
+                                <span>${escapeHtml(p.notes || '')}</span>
+                              </div>
+                            `
+                          )
+                          .join('')}</div>`
+                  }
+                </div>
+              </div>
+            `;
+          }
+          return '';
+        }
+
+        function attachDashboardEvents() {
+          document.getElementById('signout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem(SESSION_EMAIL_KEY);
+            state.email = '';
+            state.modal = null;
+            state.error = '';
+            state.notice = '';
+            render();
+          });
+
+          document.getElementById('reset-demo-btn').addEventListener('click', () => {
+            if (!window.confirm('Reset all student and payment records back to the original demo dataset?')) return;
+            db = clone(INITIAL_SEED);
+            saveDb(db);
+            state.filters = { university: '', course: '', academic_year: '', status: '', search: '' };
+            state.error = '';
+            state.notice = 'Demo data reset to initial sample records.';
+            render();
+          });
+
+          document.getElementById('add-student-btn').addEventListener('click', () => {
+            state.modal = { type: 'add', error: '' };
+            render();
+          });
+
+          document.getElementById('export-btn').addEventListener('click', exportExcel);
+
+          const closeErr = document.getElementById('close-error');
+          if (closeErr) closeErr.addEventListener('click', () => { state.error = ''; render(); });
+
+          const closeNotice = document.getElementById('close-notice');
+          if (closeNotice) closeNotice.addEventListener('click', () => { state.notice = ''; render(); });
+
+          const searchInput = document.getElementById('filter-search');
+          searchInput.addEventListener('input', e => {
+            const pos = e.target.selectionStart;
+            state.filters.search = e.target.value;
+            render();
+            const el = document.getElementById('filter-search');
+            el.focus();
+            el.setSelectionRange(pos, pos);
+          });
+
+          document.getElementById('filter-university').addEventListener('change', e => {
+            state.filters.university = e.target.value;
+            render();
+          });
+          document.getElementById('filter-course').addEventListener('change', e => {
+            state.filters.course = e.target.value;
+            render();
+          });
+          document.getElementById('filter-year').addEventListener('change', e => {
+            state.filters.academic_year = e.target.value;
+            render();
+          });
+          document.getElementById('filter-status').addEventListener('change', e => {
+            state.filters.status = e.target.value;
+            render();
+          });
+          document.getElementById('clear-filters-btn').addEventListener('click', () => {
+            state.filters = { university: '', course: '', academic_year: '', status: '', search: '' };
+            render();
+          });
+
+          document.querySelectorAll('[data-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.getAttribute('data-id'));
+              const action = btn.getAttribute('data-action');
+              const raw = db.students.find(s => s.id === id);
+              if (!raw) return;
+              const student = computeStudent(raw);
+
+              if (action === 'pay') {
+                state.modal = { type: 'payment', student, error: '' };
+                render();
+              } else if (action === 'history') {
+                state.modal = { type: 'history', student };
+                render();
+              } else if (action === 'edit') {
+                state.modal = { type: 'edit', student, error: '' };
+                render();
+              } else if (action === 'delete') {
+                if (!window.confirm(`Delete ${student.full_name} and all payment history? This cannot be undone.`)) return;
+                db.students = db.students.filter(s => s.id !== id);
+                db.payments = db.payments.filter(p => p.student_id !== id);
+                saveDb(db);
+                state.error = '';
+                state.notice = 'Student deleted.';
+                render();
+              }
+            });
+          });
+
+          const backdrop = document.getElementById('modal-backdrop');
+          if (backdrop) {
+            backdrop.addEventListener('mousedown', e => {
+              if (e.target === backdrop) {
+                state.modal = null;
+                render();
+              }
+            });
+          }
+
+          const modalClose = document.getElementById('modal-close');
+          if (modalClose) modalClose.addEventListener('click', () => { state.modal = null; render(); });
+
+          const modalCancel = document.getElementById('modal-cancel');
+          if (modalCancel) modalCancel.addEventListener('click', () => { state.modal = null; render(); });
+
+          const studentForm = document.getElementById('student-form');
+          if (studentForm) {
+            studentForm.addEventListener('submit', e => {
+              e.preventDefault();
+              const fd = new FormData(studentForm);
+              const payload = Object.fromEntries(fd.entries());
+              state.modal.draft = payload;
+              const { student, error } = validateStudent(payload);
+              if (error) {
+                state.modal.error = error;
+                render();
+                return;
+              }
+              const editing = state.modal.type === 'edit';
+              const editId = editing ? state.modal.student.id : null;
+              const duplicate = db.students.find(
+                s => s.admission_no.toLowerCase() === student.admission_no.toLowerCase() && s.id !== editId
+              );
+              if (duplicate) {
+                state.modal.error = 'That admission / roll number already exists.';
+                render();
+                return;
+              }
+
+              if (editing) {
+                const alreadyPaid = db.payments
+                  .filter(p => p.student_id === editId)
+                  .reduce((sum, p) => sum + Number(p.amount), 0);
+                if (student.total_fee < alreadyPaid) {
+                  state.modal.error = 'Total fee cannot be less than the amount already paid.';
+                  render();
+                  return;
+                }
+                const idx = db.students.findIndex(s => s.id === editId);
+                if (idx !== -1) db.students[idx] = { id: editId, ...student };
+                state.notice = 'Student details updated.';
+              } else {
+                db.students.push({ id: db.nextStudentId++, ...student });
+                state.notice = 'Student added successfully.';
+              }
+              saveDb(db);
+              state.error = '';
+              state.modal = null;
+              render();
+            });
+          }
+
+          const paymentForm = document.getElementById('payment-form');
+          if (paymentForm) {
+            paymentForm.addEventListener('submit', e => {
+              e.preventDefault();
+              const fd = new FormData(paymentForm);
+              state.modal.draft = Object.fromEntries(fd.entries());
+              const amount = Number(fd.get('amount'));
+              const payment_date = cleanText(fd.get('payment_date'), 10);
+              const payment_mode = cleanText(fd.get('payment_mode'), 20);
+              const reference = cleanText(fd.get('reference'), 80);
+              const notes = cleanText(fd.get('notes'), 200);
+
+              if (!Number.isFinite(amount) || amount <= 0) {
+                state.modal.error = 'Enter a payment amount greater than zero.';
+                render();
+                return;
+              }
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(payment_date)) {
+                state.modal.error = 'Enter a valid payment date.';
+                render();
+                return;
+              }
+              if (!['Cash', 'UPI', 'Bank transfer', 'Card', 'Cheque', 'Other'].includes(payment_mode)) {
+                state.modal.error = 'Choose a valid payment mode.';
+                render();
+                return;
+              }
+              const s = computeStudent(state.modal.student);
+              if (amount > s.balance + 0.005) {
+                state.modal.error = `Payment exceeds the remaining balance of ₹${s.balance.toFixed(2)}.`;
+                render();
+                return;
+              }
+
+              db.payments.push({
+                id: db.nextPaymentId++,
+                student_id: s.id,
+                amount,
+                payment_date,
+                payment_mode,
+                reference,
+                notes
+              });
+              saveDb(db);
+              state.error = '';
+              state.notice = 'Payment recorded successfully.';
+              state.modal = null;
+              render();
+            });
+          }
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
