@@ -1,1323 +1,1679 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#17365d" />
-    <title>College Fee Manager — Interactive Demo</title>
-    <style>
-      :root {
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #182230;
-        background: #f4f6fa;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-      }
-      * { box-sizing: border-box; }
-      body { margin: 0; min-width: 320px; }
-      button, input, select { font: inherit; }
-      button { cursor: pointer; }
-      .app-shell { min-height: 100vh; }
-      .topbar {
-        height: 72px;
-        background: #fff;
-        border-bottom: 1px solid #e7ebf1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 max(24px, calc((100vw - 1440px) / 2));
-        position: sticky;
-        top: 0;
-        z-index: 5;
-      }
-      .brand, .account { display: flex; align-items: center; gap: 12px; }
-      .brand strong, .brand span { display: block; }
-      .brand strong { font-size: 14px; }
-      .brand span { color: #788497; font-size: 12px; margin-top: 3px; }
-      .brand-mark {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: #17365d;
-        color: white;
-        display: grid;
-        place-items: center;
-        font-weight: 800;
-        letter-spacing: -1px;
-      }
-      .brand-mark.small { width: 36px; height: 36px; border-radius: 10px; font-size: 12px; }
-      .account { font-size: 12px; color: #697586; }
-      .demo-pill {
-        background: #eaf1fb;
-        color: #17365d;
-        border: 1px solid #d1e0f3;
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-size: 11px;
-        font-weight: 700;
-      }
-      .main-content { max-width: 1440px; margin: 0 auto; padding: 34px 28px 28px; }
-      .page-heading, .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-      .page-heading { margin-bottom: 24px; }
-      .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #7c899b; margin: 0 0 7px; }
-      .page-heading h1 { font-size: 27px; letter-spacing: -0.7px; margin: 0; }
-      .muted { color: #7b8797; font-size: 13px; margin: 6px 0 0; }
-      .primary, .outline, .ghost {
-        border-radius: 8px;
-        padding: 10px 15px;
-        font-weight: 650;
-        font-size: 13px;
-        border: 1px solid transparent;
-      }
-      .primary { background: #17365d; color: #fff; }
-      .primary:hover { background: #234b7a; }
-      .primary:disabled { opacity: 0.65; cursor: wait; }
-      .outline { background: #fff; border-color: #d8dee8; color: #344256; }
-      .outline:hover, .ghost:hover { background: #f3f6fa; }
-      .ghost { background: transparent; color: #4c596c; border-color: transparent; }
-      .full { width: 100%; margin-top: 10px; }
-      .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
-      .stat-card {
-        background: #fff;
-        border: 1px solid #e7ebf1;
-        border-radius: 12px;
-        padding: 19px 20px;
-        min-height: 116px;
-      }
-      .stat-card span, .stat-card small { display: block; color: #788497; font-size: 12px; }
-      .stat-card strong { display: block; font-size: 24px; letter-spacing: -0.6px; margin: 9px 0 5px; }
-      .stat-card small { font-size: 11px; }
-      .panel { background: #fff; border: 1px solid #e7ebf1; border-radius: 12px; overflow: hidden; }
-      .panel-heading { padding: 20px 20px 16px; }
-      .panel-heading h2 { font-size: 17px; margin: 0; }
-      .panel-heading .muted { font-size: 11px; }
-      .filters {
-        padding: 0 20px 17px;
-        display: grid;
-        grid-template-columns: minmax(210px, 1.8fr) repeat(4, minmax(135px, 1fr)) auto;
-        gap: 9px;
-      }
-      .filters input, .filters select, .form-grid input, .form-grid select, .login-card input {
-        width: 100%;
-        border: 1px solid #dce2eb;
-        border-radius: 7px;
-        padding: 10px 11px;
-        background: white;
-        color: #283548;
-        font-size: 12px;
-        min-width: 0;
-      }
-      .filters input:focus, .filters select:focus, .form-grid input:focus, .form-grid select:focus, .login-card input:focus {
-        outline: 2px solid #bdd0e6;
-        border-color: #56779c;
-      }
-      .reset { padding: 8px 10px; }
-      .table-wrap { overflow-x: auto; }
-      table { border-collapse: collapse; width: 100%; min-width: 1000px; text-align: left; }
-      th {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.55px;
-        color: #7a8798;
-        background: #f8f9fb;
-        font-weight: 750;
-        padding: 12px 13px;
-        border-top: 1px solid #edf0f4;
-        border-bottom: 1px solid #edf0f4;
-      }
-      td {
-        font-size: 12px;
-        padding: 14px 13px;
-        border-bottom: 1px solid #eef1f5;
-        vertical-align: middle;
-        white-space: nowrap;
-      }
-      td strong { font-size: 12px; font-weight: 700; }
-      .subline { display: block; color: #7d8999; font-size: 10px; margin-top: 5px; }
-      .due { color: #ad4b28; font-weight: 700; }
-      .status { display: inline-block; border-radius: 30px; padding: 5px 9px; font-size: 10px; font-weight: 750; }
-      .status.paid { background: #e7f6ee; color: #18764a; }
-      .status.partial { background: #fff3da; color: #9a6400; }
-      .status.unpaid { background: #fdebea; color: #b43c35; }
-      .actions { display: flex; gap: 5px; }
-      .actions button {
-        border: 0;
-        background: #f1f4f8;
-        color: #405168;
-        border-radius: 5px;
-        padding: 6px 7px;
-        font-size: 10px;
-      }
-      .actions button:hover { background: #e5ebf3; }
-      .actions .danger-text { color: #b43c35; background: transparent; }
-      .actions .danger-text:hover { background: #fdebea; }
-      .table-footer { display: flex; justify-content: space-between; padding: 12px 20px; color: #8792a1; font-size: 10px; }
-      .empty { text-align: center; color: #8994a3; padding: 36px 16px; }
-      footer {
-        padding: 18px 2px;
-        color: #9aa4b1;
-        font-size: 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .alert {
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 12px;
-        margin: 12px 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-      }
-      .alert button { border: 0; background: transparent; font-size: 18px; color: inherit; line-height: 1; }
-      .alert.error { background: #fff0ef; color: #a6342d; border: 1px solid #f6d4d1; }
-      .alert.success { background: #eaf7ef; color: #247147; border: 1px solid #ccebd8; }
-      .login-wrap {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        padding: 24px;
-        background: linear-gradient(140deg, #edf2f8, #f8fafc);
-      }
-      .login-card {
-        width: min(100%, 400px);
-        padding: 34px;
-        background: #fff;
-        border: 1px solid #e5eaf0;
-        border-radius: 16px;
-        box-shadow: 0 16px 50px #17365d12;
-      }
-      .login-card .brand-mark { margin-bottom: 22px; }
-      .login-card h1 { font-size: 24px; letter-spacing: -0.6px; margin: 0; }
-      .login-card label, .form-grid label { display: block; font-size: 11px; color: #526074; font-weight: 650; margin-top: 17px; }
-      .login-card input { margin-top: 7px; padding: 12px; }
-      .tiny { font-size: 11px; text-align: center; margin-top: 18px; line-height: 1.5; }
-      .demo-credentials {
-        margin-top: 14px;
-        background: #f4f7fb;
-        border: 1px solid #dfe7f2;
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 11px;
-        color: #415269;
-        line-height: 1.5;
-      }
-      .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: #17243870;
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        z-index: 10;
-        overflow-y: auto;
-      }
-      .modal-card {
-        background: #fff;
-        border-radius: 14px;
-        width: min(100%, 650px);
-        padding: 24px;
-        box-shadow: 0 24px 80px #101c2d40;
-        max-height: calc(100vh - 32px);
-        overflow: auto;
-      }
-      .modal-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
-      .modal-heading h2 { font-size: 20px; margin: 0; letter-spacing: -0.4px; }
-      .icon-button {
-        width: 30px;
-        height: 30px;
-        border: 0;
-        border-radius: 7px;
-        background: #f0f3f7;
-        color: #536174;
-        font-size: 22px;
-        line-height: 1;
-      }
-      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-      .form-grid label { margin-top: 12px; }
-      .form-grid input, .form-grid select { display: block; margin-top: 7px; padding: 10px; }
-      .form-grid .wide { grid-column: 1 / -1; }
-      .modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 9px;
-        margin-top: 22px;
-        padding-top: 16px;
-        border-top: 1px solid #edf0f4;
-      }
-      .student-summary { background: #f6f8fb; border-radius: 8px; padding: 13px; margin-bottom: 15px; }
-      .student-summary strong, .student-summary span, .student-summary b { display: block; }
-      .student-summary span { font-size: 11px; color: #778497; margin-top: 4px; }
-      .student-summary b { font-size: 12px; margin-top: 9px; color: #a34b25; }
-      .history-list { border-top: 1px solid #edf0f4; }
-      .history-row {
-        padding: 13px 2px;
-        border-bottom: 1px solid #edf0f4;
-        display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        font-size: 11px;
-      }
-      .history-row strong, .history-row span, .history-row small { display: block; }
-      .history-row span, .history-row small { color: #7d8999; margin-top: 4px; }
-      .history-row > span { max-width: 45%; text-align: right; }
-      @media (max-width: 1050px) {
-        .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .filters .search { grid-column: span 2; }
-        .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      }
-      @media (max-width: 650px) {
-        .topbar { padding: 0 15px; height: 64px; }
-        .account > span, .demo-pill { display: none; }
-        .main-content { padding: 24px 14px; }
-        .page-heading { align-items: flex-start; }
-        .page-heading h1 { font-size: 22px; }
-        .page-heading .primary { white-space: nowrap; padding: 9px 10px; font-size: 11px; }
-        .stats-grid { gap: 9px; }
-        .stat-card { padding: 14px; min-height: 105px; }
-        .stat-card strong { font-size: 18px; }
-        .filters { padding: 0 12px 13px; grid-template-columns: 1fr 1fr; }
-        .filters .search { grid-column: 1 / -1; }
-        .panel-heading { padding: 16px 12px; }
-        .table-footer { padding: 11px 12px; }
-        .modal-card { padding: 18px; }
-        .form-grid { grid-template-columns: 1fr; }
-        .form-grid .wide { grid-column: auto; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAFMS ERP — Student Admission &amp; Fee Management System (Demo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      #print-area { display: block !important; position: static !important; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="app"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md no-print"></div>
 
-    <script>
-      (function () {
-        const STORAGE_KEY = 'cfm_demo_db_v1';
-        const SESSION_EMAIL_KEY = 'cfm_demo_email';
+  <script>
+  // =========================================================================
+  // 1. INDEXEDDB STORAGE ENGINE (SAFMS_Demo_DB)
+  // =========================================================================
+  const DB_NAME = 'SAFMS_Demo_DB';
+  const DB_VERSION = 1;
+  const STORES = [
+    'users', 'academic_years', 'academic_courses', 'institution_codes',
+    'bank_accounts', 'students', 'fee_heads', 'fee_configurations',
+    'assessments', 'concessions', 'payments', 'receipts',
+    'agents', 'commissions', 'audit_logs', 'settings'
+  ];
 
-        const INITIAL_SEED = {
-          nextStudentId: 9,
-          nextPaymentId: 12,
-          students: [
-            {
-              id: 1,
-              admission_no: 'ANU-2026-001',
-              full_name: 'Aarav Sharma',
-              mobile: '9876543210',
-              university: 'Acharya Nagarjuna University',
-              course: 'B.Com (Computers)',
-              academic_year: '2026-27',
-              study_year: 2,
-              semester: 4,
-              total_fee: 45000
-            },
-            {
-              id: 2,
-              admission_no: 'ANU-2026-014',
-              full_name: 'Divya Reddy',
-              mobile: '9848012345',
-              university: 'Acharya Nagarjuna University',
-              course: 'BCA',
-              academic_year: '2026-27',
-              study_year: 1,
-              semester: 2,
-              total_fee: 52000
-            },
-            {
-              id: 3,
-              admission_no: 'AU-2026-108',
-              full_name: 'Karthik Varma',
-              mobile: '9912345678',
-              university: 'Andhra University',
-              course: 'B.Tech CSE',
-              academic_year: '2026-27',
-              study_year: 3,
-              semester: 5,
-              total_fee: 95000
-            },
-            {
-              id: 4,
-              admission_no: 'AU-2026-119',
-              full_name: 'Sneha Nair',
-              mobile: '9701234567',
-              university: 'Andhra University',
-              course: 'MCA',
-              academic_year: '2026-27',
-              study_year: 1,
-              semester: 1,
-              total_fee: 72000
-            },
-            {
-              id: 5,
-              admission_no: 'OU-2025-042',
-              full_name: 'Mohammed Irfan',
-              mobile: '9654321098',
-              university: 'Osmania University',
-              course: 'MBA',
-              academic_year: '2025-26',
-              study_year: 2,
-              semester: 4,
-              total_fee: 110000
-            },
-            {
-              id: 6,
-              admission_no: 'OU-2026-073',
-              full_name: 'Priya Deshmukh',
-              mobile: '9823456781',
-              university: 'Osmania University',
-              course: 'B.Sc Data Science',
-              academic_year: '2026-27',
-              study_year: 2,
-              semester: 3,
-              total_fee: 58000
-            },
-            {
-              id: 7,
-              admission_no: 'JNTU-2026-205',
-              full_name: 'Rohan Kulkarni',
-              mobile: '9885098765',
-              university: 'JNTU Hyderabad',
-              course: 'B.Tech ECE',
-              academic_year: '2026-27',
-              study_year: 4,
-              semester: 7,
-              total_fee: 98000
-            },
-            {
-              id: 8,
-              admission_no: 'JNTU-2025-189',
-              full_name: 'Ananya Iyer',
-              mobile: '9949112233',
-              university: 'JNTU Hyderabad',
-              course: 'B.Tech CSE',
-              academic_year: '2025-26',
-              study_year: 3,
-              semester: 6,
-              total_fee: 95000
+  let dbInstance = null;
+
+  function openDB() {
+    if (dbInstance) return Promise.resolve(dbInstance);
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        STORES.forEach((name) => {
+          if (!db.objectStoreNames.contains(name)) {
+            if (name === 'settings') {
+              db.createObjectStore(name, { keyPath: 'key' });
+            } else {
+              db.createObjectStore(name, { keyPath: 'id', autoIncrement: true });
             }
-          ],
-          payments: [
-            { id: 1, student_id: 1, amount: 25000, payment_date: '2026-07-10', payment_mode: 'UPI', reference: 'UPI-61928374', notes: 'First installment' },
-            { id: 2, student_id: 1, amount: 20000, payment_date: '2026-09-14', payment_mode: 'Bank transfer', reference: 'NEFT-883920', notes: 'Final semester balance' },
-            { id: 3, student_id: 2, amount: 30000, payment_date: '2026-08-03', payment_mode: 'UPI', reference: 'UPI-77412091', notes: 'Admission fee + tuition' },
-            { id: 4, student_id: 3, amount: 50000, payment_date: '2026-07-22', payment_mode: 'Bank transfer', reference: 'IMPS-442918', notes: 'Semester 5 part payment' },
-            { id: 5, student_id: 3, amount: 20000, payment_date: '2026-10-05', payment_mode: 'Card', reference: 'POS-99104', notes: 'Lab & exam fee installment' },
-            { id: 6, student_id: 5, amount: 60000, payment_date: '2025-08-19', payment_mode: 'Bank transfer', reference: 'RTGS-120491', notes: 'Term 1 tuition' },
-            { id: 7, student_id: 5, amount: 50000, payment_date: '2026-01-12', payment_mode: 'Cheque', reference: 'CHQ-550192', notes: 'Cleared via SBI' },
-            { id: 8, student_id: 6, amount: 25000, payment_date: '2026-08-29', payment_mode: 'Cash', reference: 'RCPT-2026-88', notes: 'Counter receipt' },
-            { id: 9, student_id: 7, amount: 98000, payment_date: '2026-07-15', payment_mode: 'Bank transfer', reference: 'NEFT-309184', notes: 'Full annual fee' },
-            { id: 10, student_id: 8, amount: 45000, payment_date: '2025-09-02', payment_mode: 'UPI', reference: 'UPI-10294481', notes: 'Partial tuition' }
-          ]
-        };
-
-        function clone(obj) {
-          return JSON.parse(JSON.stringify(obj));
-        }
-
-        function loadDb() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed.students) && Array.isArray(parsed.payments)) return parsed;
-            }
-          } catch (_) {}
-          const fresh = clone(INITIAL_SEED);
-          saveDb(fresh);
-          return fresh;
-        }
-
-        function saveDb(db) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        }
-
-        let db = loadDb();
-
-        const state = {
-          email: sessionStorage.getItem(SESSION_EMAIL_KEY) || '',
-          loginEmail: 'admin@yourcollege.edu',
-          loginPassword: 'demo-password-123',
-          error: '',
-          notice: '',
-          filters: { university: '', course: '', academic_year: '', status: '', search: '' },
-          modal: null
-        };
-
-        const money = value =>
-          new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value || 0));
-
-        const today = () => new Date().toISOString().slice(0, 10);
-
-        const ordinal = n => (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
-
-        function escapeHtml(str) {
-          return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-        }
-
-        function cleanText(value, max = 120) {
-          return typeof value === 'string' ? value.trim().slice(0, max) : '';
-        }
-
-        function computeStudent(s) {
-          const amount_paid = db.payments
-            .filter(p => p.student_id === s.id)
-            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-          const balance = Math.max(s.total_fee - amount_paid, 0);
-          return { ...s, amount_paid, balance };
-        }
-
-        function getFilteredStudents() {
-          const search = cleanText(state.filters.search, 100).toLowerCase();
-          return db.students
-            .map(computeStudent)
-            .filter(s => {
-              if (state.filters.university && s.university !== state.filters.university) return false;
-              if (state.filters.course && s.course !== state.filters.course) return false;
-              if (state.filters.academic_year && s.academic_year !== state.filters.academic_year) return false;
-              if (search) {
-                const hit =
-                  s.full_name.toLowerCase().includes(search) ||
-                  s.admission_no.toLowerCase().includes(search) ||
-                  s.mobile.toLowerCase().includes(search);
-                if (!hit) return false;
-              }
-              if (state.filters.status === 'paid' && !(s.amount_paid >= s.total_fee)) return false;
-              if (state.filters.status === 'unpaid' && !(s.amount_paid === 0 && s.total_fee > 0)) return false;
-              if (state.filters.status === 'partial' && !(s.amount_paid > 0 && s.amount_paid < s.total_fee)) return false;
-              return true;
-            })
-            .sort((a, b) =>
-              a.university.localeCompare(b.university) ||
-              a.course.localeCompare(b.course) ||
-              a.full_name.localeCompare(b.full_name)
-            );
-        }
-
-        function getSummary() {
-          const all = db.students.map(computeStudent);
-          return {
-            student_count: all.length,
-            total_fee: all.reduce((sum, s) => sum + s.total_fee, 0),
-            collected: all.reduce((sum, s) => sum + s.amount_paid, 0),
-            outstanding: all.reduce((sum, s) => sum + s.balance, 0)
-          };
-        }
-
-        function getOptions() {
-          const uniqueSorted = (arr, desc = false) =>
-            [...new Set(arr)].sort((a, b) => (desc ? b.localeCompare(a) : a.localeCompare(b)));
-          return {
-            universities: uniqueSorted(db.students.map(s => s.university)),
-            courses: uniqueSorted(db.students.map(s => s.course)),
-            academicYears: uniqueSorted(db.students.map(s => s.academic_year), true)
-          };
-        }
-
-        function validateStudent(body) {
-          const student = {
-            admission_no: cleanText(body.admission_no, 40),
-            full_name: cleanText(body.full_name, 120),
-            mobile: cleanText(body.mobile, 20),
-            university: cleanText(body.university, 120),
-            course: cleanText(body.course, 100),
-            academic_year: cleanText(body.academic_year, 20),
-            study_year: Number(body.study_year),
-            semester: Number(body.semester),
-            total_fee: Number(body.total_fee)
-          };
-          if (Object.values(student).some(v => v === '' || v === undefined || (typeof v === 'number' && !Number.isFinite(v)))) {
-            return { error: 'Please complete every student field.' };
           }
-          if (!/^[0-9+()\-\s]{7,20}$/.test(student.mobile)) {
-            return { error: 'Enter a valid mobile number.' };
-          }
-          if (!Number.isInteger(student.study_year) || student.study_year < 1 || student.study_year > 6) {
-            return { error: 'Study year must be between 1 and 6.' };
-          }
-          if (!Number.isInteger(student.semester) || student.semester < 1 || student.semester > 12) {
-            return { error: 'Semester must be between 1 and 12.' };
-          }
-          if (student.total_fee < 0 || student.total_fee > 100000000) {
-            return { error: 'Enter a valid total fee.' };
-          }
-          return { student };
-        }
+        });
+      };
+      req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-        // --- Minimal Offline OOXML (.xlsx) Generator (No CDN required) ---
-        const crcTable = (() => {
-          const table = new Uint32Array(256);
-          for (let n = 0; n < 256; n++) {
-            let c = n;
-            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-            table[n] = c >>> 0;
-          }
-          return table;
-        })();
+  async function dbGetAll(store) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-        function crc32(bytes) {
-          let c = 0xffffffff;
-          for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
-          return (c ^ 0xffffffff) >>> 0;
-        }
+  async function dbPut(store, item) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).put(item);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-        function createZip(entries) {
-          const encoder = new TextEncoder();
-          const localParts = [];
-          const centralParts = [];
-          let offset = 0;
+  async function dbAdd(store, item) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).add(item);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-          for (const entry of entries) {
-            const nameBytes = encoder.encode(entry.name);
-            const dataBytes = typeof entry.data === 'string' ? encoder.encode(entry.data) : entry.data;
-            const crc = crc32(dataBytes);
-            const size = dataBytes.length;
+  async function dbClearAll() {
+    const db = await openDB();
+    for (const store of STORES) {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+  }
 
-            const local = new Uint8Array(30 + nameBytes.length);
-            const lv = new DataView(local.buffer);
-            lv.setUint32(0, 0x04034b50, true);
-            lv.setUint16(4, 20, true);
-            lv.setUint16(6, 0x0800, true);
-            lv.setUint16(8, 0, true);
-            lv.setUint16(10, 0, true);
-            lv.setUint16(12, 0, true);
-            lv.setUint32(14, crc, true);
-            lv.setUint32(18, size, true);
-            lv.setUint32(22, size, true);
-            lv.setUint16(26, nameBytes.length, true);
-            lv.setUint16(28, 0, true);
-            local.set(nameBytes, 30);
+  // =========================================================================
+  // 2. RBAC & PERMISSIONS
+  // =========================================================================
+  const ROLE_PERMS = {
+    CLERK: [
+      'dashboard:view', 'students:create', 'students:view',
+      'fees:regular:view', 'fees:regular:assess', 'fees:distance:view', 'fees:distance:assess',
+      'payments:collect', 'documents:receipts'
+    ],
+    SUPERVISOR: [
+      'dashboard:view', 'students:create', 'students:view', 'students:confirm',
+      'fees:regular:view', 'fees:regular:assess', 'fees:distance:view', 'fees:distance:assess',
+      'fees:assessment:modify', 'concessions:view', 'concessions:approve',
+      'payments:collect', 'payments:ledger:view', 'agents:view',
+      'documents:receipts', 'documents:reprint', 'reports:view'
+    ],
+    ADMIN: [
+      'dashboard:view', 'students:create', 'students:view', 'students:confirm',
+      'fees:regular:view', 'fees:regular:assess', 'fees:distance:view', 'fees:distance:assess',
+      'fees:assessment:modify', 'fees:configure', 'concessions:view', 'concessions:approve',
+      'payments:collect', 'payments:ledger:view', 'payments:allocation:configure',
+      'agents:view', 'agents:manage', 'documents:receipts', 'documents:reprint',
+      'reports:view', 'reports:commission', 'admin:institution', 'admin:bank',
+      'admin:users', 'admin:audit', 'admin:settings'
+    ]
+  };
 
-            localParts.push(local, dataBytes);
+  function hasPerm(...perms) {
+    if (!state.user) return false;
+    const userPerms = ROLE_PERMS[state.user.roleCode] || [];
+    return perms.some((p) => userPerms.includes(p));
+  }
 
-            const central = new Uint8Array(46 + nameBytes.length);
-            const cv = new DataView(central.buffer);
-            cv.setUint32(0, 0x02014b50, true);
-            cv.setUint16(4, 20, true);
-            cv.setUint16(6, 20, true);
-            cv.setUint16(8, 0x0800, true);
-            cv.setUint16(10, 0, true);
-            cv.setUint16(12, 0, true);
-            cv.setUint16(14, 0, true);
-            cv.setUint32(16, crc, true);
-            cv.setUint32(20, size, true);
-            cv.setUint32(24, size, true);
-            cv.setUint16(28, nameBytes.length, true);
-            cv.setUint16(30, 0, true);
-            cv.setUint16(32, 0, true);
-            cv.setUint16(34, 0, true);
-            cv.setUint16(36, 0, true);
-            cv.setUint32(38, 0, true);
-            cv.setUint32(42, offset, true);
-            central.set(nameBytes, 46);
+  // =========================================================================
+  // 3. SEED DEMO DATA INTO INDEXEDDB
+  // =========================================================================
+  async function seedDemoDataIfEmpty(force = false) {
+    if (force) await dbClearAll();
+    const existingUsers = await dbGetAll('users');
+    if (existingUsers.length > 0 && !force) return;
 
-            centralParts.push(central);
-            offset += local.length + dataBytes.length;
-          }
+    const users = [
+      { username: 'admin', password: 'Admin@123', fullName: 'Finance Lead & System Admin', email: 'admin@institution.edu', roleCode: 'ADMIN', roleName: 'System Administrator / Finance Lead', isActive: true },
+      { username: 'supervisor', password: 'Super@123', fullName: 'Administrative Supervisor', email: 'supervisor@institution.edu', roleCode: 'SUPERVISOR', roleName: 'Supervisor / Administrative Officer', isActive: true },
+      { username: 'clerk', password: 'Clerk@123', fullName: 'Admission Entry Clerk', email: 'clerk@institution.edu', roleCode: 'CLERK', roleName: 'Clerk / Entry Operator', isActive: true }
+    ];
+    for (const u of users) await dbAdd('users', u);
 
-          const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
-          const eocd = new Uint8Array(22);
-          const ev = new DataView(eocd.buffer);
-          ev.setUint32(0, 0x06054b50, true);
-          ev.setUint16(4, 0, true);
-          ev.setUint16(6, 0, true);
-          ev.setUint16(8, entries.length, true);
-          ev.setUint16(10, entries.length, true);
-          ev.setUint32(12, centralSize, true);
-          ev.setUint32(16, offset, true);
-          ev.setUint16(20, 0, true);
+    await dbAdd('academic_years', { yearCode: '2026-2027', startDate: '2026-06-01', endDate: '2027-05-31', isActive: true });
 
-          return new Blob([...localParts, ...centralParts, eocd], {
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          });
-        }
+    await dbAdd('academic_courses', { courseCode: 'BSC-REG', courseName: 'B.Sc (Regular)', stream: 'REGULAR', durationYears: 3, isActive: true });
+    await dbAdd('academic_courses', { courseCode: 'BCOM-REG', courseName: 'B.Com (Regular)', stream: 'REGULAR', durationYears: 3, isActive: true });
+    await dbAdd('academic_courses', { courseCode: 'BA-DIST', courseName: 'B.A (Distance)', stream: 'DISTANCE', durationYears: 3, isActive: true });
+    await dbAdd('academic_courses', { courseCode: 'MCOM-DIST', courseName: 'M.Com (Distance)', stream: 'DISTANCE', durationYears: 2, isActive: true });
 
-        function xmlEscape(val) {
-          return String(val ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-        }
+    await dbAdd('institution_codes', { institutionCode: 'INST-001', institutionName: 'Central Academic Institution', stream: 'BOTH', address: 'Main Campus Road, Hyderabad' });
 
-        function colLetter(index) {
-          let s = '';
-          let n = index + 1;
-          while (n > 0) {
-            const rem = (n - 1) % 26;
-            s = String.fromCharCode(65 + rem) + s;
-            n = Math.floor((n - 1) / 26);
-          }
-          return s;
-        }
+    await dbAdd('bank_accounts', { institutionCode: 'INST-001', accountNumber: '100020003001', targetPurpose: 'University Development & Tuition Fund (UDF/UTF)', bankName: 'State Bank of India', branchDetails: 'Main Campus Branch', ifscCode: 'SBIN0001001', stream: 'BOTH' });
+    await dbAdd('bank_accounts', { institutionCode: 'INST-001', accountNumber: '100020003002', targetPurpose: 'Examination & Records Fee Account', bankName: 'State Bank of India', branchDetails: 'Main Campus Branch', ifscCode: 'SBIN0001001', stream: 'BOTH' });
 
-        function exportExcel() {
-          const rows = getFilteredStudents();
-          const headers = [
-            'Sl. No.', 'Admission / Roll No.', 'Student Name', 'Mobile Number',
-            'University', 'Course', 'Academic Year', 'Study Year',
-            'Semester', 'Total Fee (₹)', 'Amount Paid (₹)', 'Balance (₹)', 'Fee Status'
-          ];
-          const widths = [9, 22, 28, 18, 28, 20, 16, 12, 11, 16, 17, 16, 14];
+    const feeHeads = [
+      { code: 'REG_RECORDS', name: 'Records Fee', stream: 'REGULAR', category: 'ACADEMIC' },
+      { code: 'REG_SUPPLY', name: 'Supply Fee', stream: 'REGULAR', category: 'ACADEMIC' },
+      { code: 'REG_EXAM', name: 'Exam Fees', stream: 'REGULAR', category: 'ACADEMIC' },
+      { code: 'REG_COLLEGE', name: 'College Fees', stream: 'REGULAR', category: 'ACADEMIC' },
+      { code: 'REG_CONDONATION', name: 'Condonation Fee', stream: 'REGULAR', category: 'ADMINISTRATIVE' },
+      { code: 'REG_ID_CARD', name: 'ID Card Fee', stream: 'REGULAR', category: 'ADMINISTRATIVE' },
+      { code: 'REG_LATE', name: 'Late Fees', stream: 'REGULAR', category: 'ADMINISTRATIVE' },
+      { code: 'REG_HT_CHARGES', name: 'HT Charges', stream: 'REGULAR', category: 'ADMINISTRATIVE' },
+      { code: 'REG_TC_CHARGES', name: 'TC Charges', stream: 'REGULAR', category: 'ADMINISTRATIVE' },
+      { code: 'DIST_EXAM_PROCG', name: 'Exam Processing Fee (Exam procg)', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_EXAM', name: 'Exam Fees', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_UNIV', name: 'University Fees (Univ. fees)', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_HT_CHARGES', name: 'HT Charges', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_RECORDS', name: 'Records Fee', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_PRACTICALS', name: 'Practicals Fee', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_PROJECT', name: 'Project Fee', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_VIVA', name: 'Viva Voce Fee', stream: 'DISTANCE', category: 'PRIMARY_DISTANCE' },
+      { code: 'DIST_UNIV_RENEWAL', name: 'University Fee (Additional / Renewal)', stream: 'DISTANCE', category: 'SECONDARY_DISTANCE' },
+      { code: 'DIST_SUPPLY', name: 'Supply Fees', stream: 'DISTANCE', category: 'SECONDARY_DISTANCE' },
+      { code: 'DIST_OTHER', name: 'Other Charges', stream: 'DISTANCE', category: 'SECONDARY_DISTANCE' }
+    ];
+    for (const fh of feeHeads) await dbAdd('fee_heads', fh);
 
-          const cellStr = (ref, text, style = 0) =>
-            `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${xmlEscape(text)}</t></is></c>`;
-          const cellNum = (ref, num, style = 0) =>
-            `<c r="${ref}" s="${style}"><v>${Number(num)}</v></c>`;
+    await dbAdd('fee_configurations', { feeHeadCode: 'REG_COLLEGE', feeHeadName: 'College Fees', stream: 'REGULAR', courseCode: 'BSC-REG', yearCode: '2026-2027', amount: 18000, effectiveFrom: '2026-06-01' });
+    await dbAdd('fee_configurations', { feeHeadCode: 'REG_EXAM', feeHeadName: 'Exam Fees', stream: 'REGULAR', courseCode: 'ALL', yearCode: '2026-2027', amount: 2500, effectiveFrom: '2026-06-01' });
+    await dbAdd('fee_configurations', { feeHeadCode: 'DIST_UNIV', feeHeadName: 'University Fees (Univ. fees)', stream: 'DISTANCE', courseCode: 'BA-DIST', yearCode: '2026-2027', amount: 9500, effectiveFrom: '2026-06-01' });
 
-          let sheetRows = `<row r="1" ht="24" customHeight="1">${headers
-            .map((h, i) => cellStr(`${colLetter(i)}1`, h, 1))
-            .join('')}</row>`;
+    const s1 = await dbAdd('students', {
+      tempAppNo: 'TMP-2026-00001', permAppNo: 'APP-REG-2026-00001', hallTicketNo: 'HT-REG-1001',
+      studentName: 'Aarav', surname: 'Sharma', dob: '2005-04-12', age: 21, casteCategory: 'OC',
+      stream: 'REGULAR', courseCode: 'BSC-REG', courseName: 'B.Sc (Regular)', yearCode: '2026-2027',
+      institutionCode: 'INST-001', email: 'aarav.sharma@example.com',
+      permanentAddress: '12-4-55, Jubilee Hills, Hyderabad', correspondenceAddress: '12-4-55, Jubilee Hills, Hyderabad',
+      admissionStatus: 'CONFIRMED', admissionDate: '2026-12-01',
+      contacts: [
+        { contactType: 'STUDENT_PRIMARY', mobileNumber: '9876543210', contactName: 'Aarav' },
+        { contactType: 'FATHER', mobileNumber: '9876543211', contactName: 'Rajesh Sharma' },
+        { contactType: 'MOTHER', mobileNumber: '9876543212', contactName: 'Meena Sharma' }
+      ],
+      photo: null, signature: null
+    });
 
-          rows.forEach((r, idx) => {
-            const rowNum = idx + 2;
-            const status = r.amount_paid >= r.total_fee ? 'Paid' : r.amount_paid > 0 ? 'Partial' : 'Unpaid';
-            const cells = [
-              cellNum(`A${rowNum}`, idx + 1, 0),
-              cellStr(`B${rowNum}`, r.admission_no, 0),
-              cellStr(`C${rowNum}`, r.full_name, 0),
-              cellStr(`D${rowNum}`, r.mobile, 0),
-              cellStr(`E${rowNum}`, r.university, 0),
-              cellStr(`F${rowNum}`, r.course, 0),
-              cellStr(`G${rowNum}`, r.academic_year, 0),
-              cellNum(`H${rowNum}`, r.study_year, 0),
-              cellNum(`I${rowNum}`, r.semester, 0),
-              cellNum(`J${rowNum}`, r.total_fee, 2),
-              cellNum(`K${rowNum}`, r.amount_paid, 2),
-              cellNum(`L${rowNum}`, r.balance, 2),
-              cellStr(`M${rowNum}`, status, 0)
-            ];
-            sheetRows += `<row r="${rowNum}">${cells.join('')}</row>`;
-          });
+    const s2 = await dbAdd('students', {
+      tempAppNo: 'TMP-2026-00002', permAppNo: null, hallTicketNo: 'HT-REG-1002',
+      studentName: 'Priya', surname: 'Reddy', dob: '2005-09-20', age: 21, casteCategory: 'BC-B',
+      stream: 'REGULAR', courseCode: 'BCOM-REG', courseName: 'B.Com (Regular)', yearCode: '2026-2027',
+      institutionCode: 'INST-001', email: 'priya.reddy@example.com',
+      permanentAddress: '45-2-10, Madhapur, Hyderabad', correspondenceAddress: '45-2-10, Madhapur, Hyderabad',
+      admissionStatus: 'REGISTERED', admissionDate: '2026-12-03',
+      contacts: [
+        { contactType: 'STUDENT_PRIMARY', mobileNumber: '9876543215', contactName: 'Priya' },
+        { contactType: 'FATHER', mobileNumber: '9876543216', contactName: 'Venkat Reddy' },
+        { contactType: 'MOTHER', mobileNumber: '9876543217', contactName: 'Padma Reddy' }
+      ],
+      photo: null, signature: null
+    });
 
-          const colsXml = widths
-            .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
-            .join('');
+    const s3 = await dbAdd('students', {
+      tempAppNo: 'TMP-2026-00003', permAppNo: 'APP-DIST-2026-00001', hallTicketNo: 'HT-DIST-2001',
+      studentName: 'Vikram', surname: 'Naidu', dob: '2003-02-18', age: 23, casteCategory: 'SC',
+      stream: 'DISTANCE', courseCode: 'BA-DIST', courseName: 'B.A (Distance)', yearCode: '2026-2027',
+      institutionCode: 'INST-001', email: 'vikram.naidu@example.com',
+      permanentAddress: '8-1-22, Hanamkonda, Warangal', correspondenceAddress: '8-1-22, Hanamkonda, Warangal',
+      admissionStatus: 'CONFIRMED', admissionDate: '2026-12-04',
+      contacts: [
+        { contactType: 'STUDENT_PRIMARY', mobileNumber: '9876543220', contactName: 'Vikram' },
+        { contactType: 'FATHER', mobileNumber: '9876543221', contactName: 'Suresh Naidu' },
+        { contactType: 'MOTHER', mobileNumber: '9876543222', contactName: 'Lakshmi Naidu' }
+      ],
+      photo: null, signature: null
+    });
 
-          const sheetXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-            `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
-            `<cols>${colsXml}</cols>` +
-            `<sheetData>${sheetRows}</sheetData>` +
-            `<autoFilter ref="A1:M1"/>` +
-            `</worksheet>`;
+    await dbAdd('assessments', { studentId: s1, stream: 'REGULAR', feeHeadCode: 'REG_COLLEGE', feeHeadName: 'College Fees', category: 'ACADEMIC', yearCode: '2026-2027', feeAmount: 18000, transactionDate: '2026-12-01', description: 'Annual College Tuition', status: 'PARTIAL', enteredBy: 'clerk' });
+    await dbAdd('assessments', { studentId: s1, stream: 'REGULAR', feeHeadCode: 'REG_EXAM', feeHeadName: 'Exam Fees', category: 'ACADEMIC', yearCode: '2026-2027', feeAmount: 2500, transactionDate: '2026-12-01', description: 'Semester Exam Fee', status: 'PENDING', enteredBy: 'clerk' });
+    await dbAdd('assessments', { studentId: s2, stream: 'REGULAR', feeHeadCode: 'REG_COLLEGE', feeHeadName: 'College Fees', category: 'ACADEMIC', yearCode: '2026-2027', feeAmount: 16000, transactionDate: '2026-12-03', description: 'B.Com Tuition', status: 'PENDING', enteredBy: 'clerk' });
+    await dbAdd('assessments', { studentId: s3, stream: 'DISTANCE', feeHeadCode: 'DIST_UNIV', feeHeadName: 'University Fees (Univ. fees)', category: 'PRIMARY_DISTANCE', yearCode: '2026-2027', feeAmount: 9500, transactionDate: '2026-12-04', description: 'Distance University Fee', status: 'PAID', enteredBy: 'clerk' });
 
-          const stylesXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-            `<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;₹&quot;#,##0.00"/></numFmts>` +
-            `<fonts count="2">` +
-            `<font><sz val="11"/><name val="Calibri"/></font>` +
-            `<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>` +
-            `</fonts>` +
-            `<fills count="3">` +
-            `<fill><patternFill patternType="none"/></fill>` +
-            `<fill><patternFill patternType="gray125"/></fill>` +
-            `<fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/></patternFill></fill>` +
-            `</fills>` +
-            `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
-            `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-            `<cellXfs count="3">` +
-            `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
-            `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>` +
-            `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
-            `</cellXfs>` +
-            `</styleSheet>`;
+    await dbAdd('concessions', { studentId: s1, originalGrossFee: 20500, concessionAmount: 2500, reason: 'Merit Scholarship', authorizationNotes: 'Approved by Administrative Officer', approvedBy: 'Administrative Supervisor', approvalDate: '2026-12-02', transactionDate: '2026-12-02' });
 
-          const workbookXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-            `<sheets><sheet name="Student Fees" sheetId="1" r:id="rId1"/></sheets>` +
-            `</workbook>`;
+    const today = new Date().toISOString().slice(0, 10);
+    const p1 = await dbAdd('payments', {
+      studentId: s1, stream: 'REGULAR', applicationNo: 'APP-REG-2026-00001', paymentReference: 'UPI-2026-1001',
+      amountCollected: 10000, paymentMode: 'UPI', transactionDate: today, bankAccountId: 1,
+      remarks: 'First installment', receivedBy: 'Admission Entry Clerk', createdAt: new Date().toISOString(),
+      allocations: [
+        { allocationHead: 'UTF', allocatedAmount: 6500 },
+        { allocationHead: 'UDF', allocatedAmount: 2000 },
+        { allocationHead: 'EXAM_FEE', allocatedAmount: 1500 }
+      ]
+    });
 
-          const workbookRelsXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-            `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
-            `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
-            `</Relationships>`;
+    await dbAdd('receipts', {
+      receiptNumber: 'RCPT-2026-000001', receiptType: 'RECEIPT', paymentId: p1, studentId: s1,
+      grossAmount: 20500, concessionAmount: 2500, netPayable: 18000, amountPaid: 10000, remainingBalance: 8000,
+      printCount: 1, generatedBy: 'Admission Entry Clerk', createdAt: new Date().toISOString()
+    });
 
-          const relsXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-            `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
-            `</Relationships>`;
+    const p2 = await dbAdd('payments', {
+      studentId: s3, stream: 'DISTANCE', applicationNo: 'APP-DIST-2026-00001', paymentReference: 'CHLN-2026-2001',
+      amountCollected: 9500, paymentMode: 'CHALLAN', transactionDate: '2026-12-05', bankAccountId: 2,
+      remarks: 'Full Distance Fee', receivedBy: 'Admission Entry Clerk', createdAt: new Date().toISOString(),
+      allocations: [
+        { allocationHead: 'UDF', allocatedAmount: 5000 },
+        { allocationHead: 'EXAM_FEE', allocatedAmount: 3000 },
+        { allocationHead: 'RECORDS_FEE', allocatedAmount: 1500 }
+      ]
+    });
 
-          const contentTypesXml =
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
-            `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
-            `<Default Extension="xml" ContentType="application/xml"/>` +
-            `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
-            `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
-            `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
-            `</Types>`;
+    await dbAdd('receipts', {
+      receiptNumber: 'CHLN-2026-000002', receiptType: 'CHALLAN', paymentId: p2, studentId: s3,
+      grossAmount: 9500, concessionAmount: 0, netPayable: 9500, amountPaid: 9500, remainingBalance: 0,
+      printCount: 1, generatedBy: 'Admission Entry Clerk', createdAt: new Date().toISOString()
+    });
 
-          const blob = createZip([
-            { name: '[Content_Types].xml', data: contentTypesXml },
-            { name: '_rels/.rels', data: relsXml },
-            { name: 'xl/workbook.xml', data: workbookXml },
-            { name: 'xl/_rels/workbook.xml.rels', data: workbookRelsXml },
-            { name: 'xl/styles.xml', data: stylesXml },
-            { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
-          ]);
+    const a1 = await dbAdd('agents', { agentCode: 'AGT-001', agentName: 'Vidya Educational Consultancy', mobileNumber: '9988776655', email: 'vidya@example.com', address: 'Ameerpet, Hyderabad' });
+    await dbAdd('commissions', { agentId: a1, studentId: s3, linkedAppNo: 'APP-DIST-2026-00001', commissionAmount: 1200, paymentStatus: 'PAID', paymentDate: '2026-12-06', transactionReference: 'NEFT-AGT-901', authorizedBy: 'Finance Lead & System Admin', notes: 'Distance enrollment referral' });
 
-          const safe = (cleanText(state.filters.university, 50) || 'all-universities')
-            .replace(/[^a-z0-9]+/gi, '-')
-            .toLowerCase();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `student-fees-${safe}.xlsx`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          state.notice = `Exported ${rows.length} student record${rows.length === 1 ? '' : 's'} to student-fees-${safe}.xlsx.`;
-          render();
-        }
+    await dbAdd('settings', { key: 'TEMP_APP_PREFIX', value: 'TMP', description: 'Prefix for auto-generated temporary application numbers' });
+    await dbAdd('settings', { key: 'PERM_APP_PREFIX', value: 'APP', description: 'Prefix for permanent application numbers upon confirmation' });
+    await dbAdd('settings', { key: 'RECEIPT_PREFIX', value: 'RCPT', description: 'Prefix for generated fee receipt numbers' });
+    await dbAdd('settings', { key: 'CHALLAN_PREFIX', value: 'CHLN', description: 'Prefix for generated bank challan numbers' });
+    await dbAdd('settings', { key: 'INSTITUTION_TITLE', value: 'Student Admission & Fee Management System', description: 'Institution header title on receipts and reports' });
 
-        // --- Render ---
-        function render() {
-          const root = document.getElementById('root');
-          if (!state.email) {
-            root.innerHTML = `
-              <main class="login-wrap">
-                <form class="login-card" id="login-form">
-                  <div class="brand-mark">CF</div>
-                  <p class="eyebrow">COLLEGE ADMINISTRATION · DEMO</p>
-                  <h1>College Fee Manager</h1>
-                  <p class="muted">Sign in to manage student records and university fee payments.</p>
-                  ${state.error ? `<div class="alert error">${escapeHtml(state.error)}</div>` : ''}
-                  <label>
-                    Admin email
-                    <input type="email" id="login-email" value="${escapeHtml(state.loginEmail)}" required autocomplete="username" />
-                  </label>
-                  <label>
-                    Password
-                    <input type="password" id="login-password" value="${escapeHtml(state.loginPassword)}" required autocomplete="current-password" />
-                  </label>
-                  <button class="primary full" type="submit">Sign in</button>
-                  <div class="demo-credentials">
-                    <strong>Standalone Demo Mode:</strong> Credentials are pre-filled (any email &amp; password works). Sample student data is saved locally in your browser.
-                  </div>
-                </form>
-              </main>
-            `;
-            document.getElementById('login-form').addEventListener('submit', e => {
-              e.preventDefault();
-              const email = cleanText(document.getElementById('login-email').value, 160).toLowerCase();
-              const password = document.getElementById('login-password').value;
-              if (!email || password.length < 4) {
-                state.error = 'Enter a valid email and a password of at least 4 characters.';
-                render();
-                return;
-              }
-              state.error = '';
-              state.email = email;
-              sessionStorage.setItem(SESSION_EMAIL_KEY, email);
-              render();
-            });
-            return;
-          }
+    await dbAdd('audit_logs', {
+      username: 'system', roleCode: 'SYSTEM', actionPerformed: 'DEMO_DATA_SEEDED',
+      entityType: 'DATABASE', entityId: 'INIT', previousValue: null, newValue: { students: 3, payments: 2 },
+      ipAddress: 'local-browser', createdAt: new Date().toISOString()
+    });
+  }
 
-          const students = getFilteredStudents();
-          const summary = getSummary();
-          const options = getOptions();
-          const filterLabel = [state.filters.university, state.filters.course, state.filters.academic_year, state.filters.status]
-            .filter(Boolean)
-            .join(' · ');
+  // =========================================================================
+  // 4. APPLICATION STATE & HELPERS
+  // =========================================================================
+  const state = {
+    user: JSON.parse(sessionStorage.getItem('safms_demo_user') || 'null'),
+    route: 'dashboard',
+    routeParam: null,
+    data: {}
+  };
 
-          const rowsHtml = students.length
-            ? students
-                .map(s => {
-                  const status = s.amount_paid >= s.total_fee ? 'Paid' : s.amount_paid > 0 ? 'Partial' : 'Unpaid';
-                  return `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(s.full_name)}</strong>
-                        <span class="subline">${escapeHtml(s.admission_no)} · ${escapeHtml(s.mobile)}</span>
-                      </td>
-                      <td>
-                        <strong>${escapeHtml(s.university)}</strong>
-                        <span class="subline">${escapeHtml(s.course)}</span>
-                      </td>
-                      <td>
-                        ${s.study_year}${ordinal(s.study_year)} year
-                        <span class="subline">Semester ${s.semester} · ${escapeHtml(s.academic_year)}</span>
-                      </td>
-                      <td>${money(s.total_fee)}</td>
-                      <td>${money(s.amount_paid)}</td>
-                      <td class="${s.balance > 0 ? 'due' : ''}">${money(s.balance)}</td>
-                      <td><span class="status ${status.toLowerCase()}">${status}</span></td>
-                      <td>
-                        <div class="actions">
-                          <button type="button" title="Record payment" data-action="pay" data-id="${s.id}">＋ Pay</button>
-                          <button type="button" title="Payment history" data-action="history" data-id="${s.id}">History</button>
-                          <button type="button" title="Edit student" data-action="edit" data-id="${s.id}">Edit</button>
-                          <button type="button" class="danger-text" title="Delete student" data-action="delete" data-id="${s.id}">Delete</button>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                })
-                .join('')
-            : `<tr><td colspan="8" class="empty">No students found. Adjust filters or add a student to get started.</td></tr>`;
+  async function refreshAllData() {
+    const [
+      users, academic_years, academic_courses, institution_codes, bank_accounts,
+      students, fee_heads, fee_configurations, assessments, concessions,
+      payments, receipts, agents, commissions, audit_logs, settings
+    ] = await Promise.all(STORES.map((s) => dbGetAll(s)));
 
-          root.innerHTML = `
-            <div class="app-shell">
-              <header class="topbar">
-                <div class="brand">
-                  <div class="brand-mark small">CF</div>
-                  <div>
-                    <strong>College Fee Manager</strong>
-                    <span>Student &amp; university fee records</span>
-                  </div>
-                </div>
-                <div class="account">
-                  <span class="demo-pill">Interactive Demo</span>
-                  <span>${escapeHtml(state.email)}</span>
-                  <button type="button" class="ghost" id="reset-demo-btn">Reset demo</button>
-                  <button type="button" class="ghost" id="signout-btn">Sign out</button>
-                </div>
-              </header>
-              <main class="main-content">
-                <div class="page-heading">
-                  <div>
-                    <p class="eyebrow">OVERVIEW</p>
-                    <h1>Fee management</h1>
-                    <p class="muted">Track student fees across universities, courses and semesters.</p>
-                  </div>
-                  <button type="button" class="primary" id="add-student-btn">＋ Add student</button>
-                </div>
+    state.data = {
+      users, academic_years, academic_courses, institution_codes, bank_accounts,
+      students, fee_heads, fee_configurations, assessments, concessions,
+      payments, receipts, agents, commissions, audit_logs, settings
+    };
+  }
 
-                ${state.error ? `<div class="alert error"><span>${escapeHtml(state.error)}</span><button type="button" id="close-error">×</button></div>` : ''}
-                ${state.notice ? `<div class="alert success"><span>${escapeHtml(state.notice)}</span><button type="button" id="close-notice">×</button></div>` : ''}
+  function showToast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `px-4 py-3 rounded-lg shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 ${
+      type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'
+    }`;
+    el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
 
-                <section class="stats-grid">
-                  <div class="stat-card"><span>Total students</span><strong>${summary.student_count}</strong><small>All universities</small></div>
-                  <div class="stat-card"><span>Total fee amount</span><strong>${money(summary.total_fee)}</strong><small>Expected collection</small></div>
-                  <div class="stat-card"><span>Fees collected</span><strong>${money(summary.collected)}</strong><small>Recorded payments</small></div>
-                  <div class="stat-card"><span>Outstanding balance</span><strong>${money(summary.outstanding)}</strong><small>Still to be collected</small></div>
-                </section>
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
 
-                <section class="panel">
-                  <div class="panel-heading">
-                    <div>
-                      <h2>Student records</h2>
-                      <p class="muted">${students.length} records shown${filterLabel ? ` · ${escapeHtml(filterLabel)}` : ''}</p>
-                    </div>
-                    <button type="button" class="outline" id="export-btn">↓ Export Excel</button>
-                  </div>
-                  <div class="filters">
-                    <input class="search" id="filter-search" placeholder="Search name, admission no. or mobile" value="${escapeHtml(state.filters.search)}" />
-                    <select id="filter-university">
-                      <option value="">All universities</option>
-                      ${options.universities.map(u => `<option value="${escapeHtml(u)}" ${state.filters.university === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
-                    </select>
-                    <select id="filter-course">
-                      <option value="">All courses</option>
-                      ${options.courses.map(c => `<option value="${escapeHtml(c)}" ${state.filters.course === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                    </select>
-                    <select id="filter-year">
-                      <option value="">All academic years</option>
-                      ${options.academicYears.map(y => `<option value="${escapeHtml(y)}" ${state.filters.academic_year === y ? 'selected' : ''}>${escapeHtml(y)}</option>`).join('')}
-                    </select>
-                    <select id="filter-status">
-                      <option value="">All fee statuses</option>
-                      <option value="paid" ${state.filters.status === 'paid' ? 'selected' : ''}>Paid</option>
-                      <option value="partial" ${state.filters.status === 'partial' ? 'selected' : ''}>Partially paid</option>
-                      <option value="unpaid" ${state.filters.status === 'unpaid' ? 'selected' : ''}>Unpaid</option>
-                    </select>
-                    <button type="button" class="ghost reset" id="clear-filters-btn">Clear</button>
-                  </div>
-                  <div class="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Student</th>
-                          <th>University / Course</th>
-                          <th>Year / Sem</th>
-                          <th>Total fee</th>
-                          <th>Paid</th>
-                          <th>Balance</th>
-                          <th>Status</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>${rowsHtml}</tbody>
-                    </table>
-                  </div>
-                  <div class="table-footer">
-                    <span>Fee status is calculated automatically from recorded payments.</span>
-                    <span>${students.length} student${students.length === 1 ? '' : 's'}</span>
-                  </div>
-                </section>
-                <footer>
-                  <span>College Fee Manager · Standalone demonstration (data stored locally in browser).</span>
-                </footer>
-              </main>
-              ${renderModalHtml()}
+  function getStudentSummary(studentId) {
+    const gross = state.data.assessments
+      .filter((a) => a.studentId === studentId && a.status !== 'CANCELLED')
+      .reduce((s, a) => s + Number(a.feeAmount), 0);
+    const concession = state.data.concessions
+      .filter((c) => c.studentId === studentId)
+      .reduce((s, c) => s + Number(c.concessionAmount), 0);
+    const netPayable = Math.max(0, gross - concession);
+    const paid = state.data.payments
+      .filter((p) => p.studentId === studentId)
+      .reduce((s, p) => s + Number(p.amountCollected), 0);
+    const balance = Math.max(0, netPayable - paid);
+    return { gross, concession, netPayable, paid, balance };
+  }
+
+  async function logAudit(actionPerformed, entityType, entityId, previousValue, newValue, relatedStudentId = null) {
+    await dbAdd('audit_logs', {
+      username: state.user?.username || 'system',
+      roleCode: state.user?.roleCode || 'SYSTEM',
+      actionPerformed,
+      entityType,
+      entityId: String(entityId),
+      previousValue,
+      newValue,
+      ipAddress: 'local-browser',
+      relatedStudentId,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  function navigate(route, param = null) {
+    state.route = route;
+    state.routeParam = param;
+    render();
+  }
+
+  // =========================================================================
+  // 5. NAVIGATION CONFIG
+  // =========================================================================
+  const NAV_SECTIONS = [
+    {
+      title: 'MAIN',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', perms: ['dashboard:view'] },
+        { id: 'student-register', label: 'Student Registration', perms: ['students:create'] },
+        { id: 'students', label: 'Student Directory', perms: ['students:view'] }
+      ]
+    },
+    {
+      title: 'ACADEMIC & FEES',
+      items: [
+        { id: 'fees-regular', label: 'Regular Education', perms: ['fees:regular:view'] },
+        { id: 'fees-distance', label: 'Distance Education', perms: ['fees:distance:view'] },
+        { id: 'fees-config', label: 'Fee Configuration', perms: ['fees:configure'] },
+        { id: 'concessions', label: 'Concession Management', perms: ['concessions:view'] }
+      ]
+    },
+    {
+      title: 'FINANCIAL MANAGEMENT',
+      items: [
+        { id: 'payments-collect', label: 'Payment Collection', perms: ['payments:collect'] },
+        { id: 'payments-ledger', label: 'Payment Ledger', perms: ['payments:ledger:view'] },
+        { id: 'agents', label: 'Agent Management', perms: ['agents:view', 'agents:manage'] },
+        { id: 'commissions', label: 'Commission Payments', perms: ['agents:manage'] }
+      ]
+    },
+    {
+      title: 'DOCUMENTS',
+      items: [
+        { id: 'docs-receipts', label: 'Receipts', perms: ['documents:receipts'] },
+        { id: 'docs-challans', label: 'Challans', perms: ['documents:receipts'] }
+      ]
+    },
+    {
+      title: 'REPORTS',
+      items: [
+        { id: 'reports', label: 'Reports & Exports', perms: ['reports:view'] }
+      ]
+    },
+    {
+      title: 'ADMINISTRATION',
+      items: [
+        { id: 'admin-institutions', label: 'Institutional Config', perms: ['admin:institution'] },
+        { id: 'admin-banks', label: 'Bank Account Config', perms: ['admin:bank'] },
+        { id: 'admin-users', label: 'User Management', perms: ['admin:users'] },
+        { id: 'admin-roles', label: 'Roles & Permissions', perms: ['admin:users'] },
+        { id: 'admin-audit', label: 'Audit Logs', perms: ['admin:audit'] },
+        { id: 'admin-settings', label: 'System Settings', perms: ['admin:settings'] }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 6. RENDER ENGINE
+  // =========================================================================
+  function render() {
+    const root = document.getElementById('app');
+    if (!state.user) {
+      root.innerHTML = renderLogin();
+      return;
+    }
+
+    const navHtml = NAV_SECTIONS.map((sec) => {
+      const vis = sec.items.filter((i) => hasPerm(...i.perms));
+      if (!vis.length) return '';
+      return `
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">${sec.title}</div>
+          <div class="space-y-0.5">
+            ${vis.map((i) => `
+              <button onclick="navigate('${i.id}')" class="w-full text-left px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                state.route === i.id || (state.route === 'student-profile' && i.id === 'students')
+                  ? 'bg-white/15 text-white shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }">${i.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="min-h-screen flex bg-slate-50">
+        <aside class="hidden lg:flex flex-col w-64 bg-[#0F2942] text-slate-100 shrink-0 no-print">
+          <div class="px-5 py-4 border-b border-slate-700/60">
+            <div class="text-sm font-bold tracking-wide text-white">SAFMS ERP <span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded ml-1">DEMO</span></div>
+            <div class="text-[11px] text-slate-300">IndexedDB Local Mode</div>
+          </div>
+          <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">${navHtml}</nav>
+          <div class="p-3 border-t border-slate-700/60 bg-[#0A1D30] flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${escapeHtml(state.user.fullName)}</div>
+              <div class="text-[11px] text-sky-300 truncate">${escapeHtml(state.user.roleCode)}</div>
             </div>
-          `;
+            <button onclick="logout()" class="px-2 py-1 text-xs bg-white/10 hover:bg-white/20 rounded text-slate-200">Logout</button>
+          </div>
+        </aside>
 
-          attachDashboardEvents();
-        }
+        <div class="flex-1 flex flex-col min-w-0">
+          <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-20 no-print">
+            <div class="text-sm font-semibold text-[#0F2942]">Student Admission &amp; Fee Management System (Single-File Demo)</div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">IndexedDB Active</span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 font-semibold text-[#0F2942]">${escapeHtml(state.user.roleCode)}</span>
+            </div>
+          </header>
+          <main class="flex-1 p-6 max-w-7xl w-full mx-auto">
+            ${renderPage()}
+          </main>
+        </div>
+      </div>
+      <div id="modal-root"></div>
+    `;
+  }
 
-        function renderModalHtml() {
-          if (!state.modal) return '';
-          if (state.modal.type === 'add' || state.modal.type === 'edit') {
-            const s = state.modal.draft || state.modal.student || {};
-            const isEdit = state.modal.type === 'edit';
-            return `
-              <div class="modal-backdrop" id="modal-backdrop">
-                <div class="modal-card">
-                  <form id="student-form">
-                    <div class="modal-heading">
-                      <div>
-                        <p class="eyebrow">STUDENT INFORMATION</p>
-                        <h2>${isEdit ? 'Edit student' : 'Add student'}</h2>
-                      </div>
-                      <button type="button" class="icon-button" id="modal-close">×</button>
-                    </div>
-                    ${state.modal.error ? `<div class="alert error">${escapeHtml(state.modal.error)}</div>` : ''}
-                    <div class="form-grid">
-                      <label>Admission / Roll number<input name="admission_no" value="${escapeHtml(s.admission_no || '')}" required /></label>
-                      <label>Student full name<input name="full_name" value="${escapeHtml(s.full_name || '')}" required /></label>
-                      <label>Mobile number<input name="mobile" value="${escapeHtml(s.mobile || '')}" inputmode="tel" required /></label>
-                      <label>University<input name="university" value="${escapeHtml(s.university || '')}" placeholder="e.g. Acharya Nagarjuna University" required /></label>
-                      <label>Course<input name="course" value="${escapeHtml(s.course || '')}" placeholder="e.g. B.Com, B.Sc, BCA" required /></label>
-                      <label>Academic year<input name="academic_year" value="${escapeHtml(s.academic_year || '2026-27')}" placeholder="2026-27" required /></label>
-                      <label>Study year
-                        <select name="study_year">
-                          ${[1, 2, 3, 4, 5, 6]
-                            .map(n => `<option value="${n}" ${Number(s.study_year || 1) === n ? 'selected' : ''}>${n}${ordinal(n)} year</option>`)
-                            .join('')}
-                        </select>
-                      </label>
-                      <label>Semester
-                        <select name="semester">
-                          ${Array.from({ length: 12 }, (_, i) => i + 1)
-                            .map(n => `<option value="${n}" ${Number(s.semester || 1) === n ? 'selected' : ''}>Semester ${n}</option>`)
-                            .join('')}
-                        </select>
-                      </label>
-                      <label class="wide">Total semester fee (₹)<input name="total_fee" type="number" min="0" step="0.01" value="${s.total_fee ?? ''}" required /></label>
-                    </div>
-                    <div class="modal-actions">
-                      <button type="button" class="outline" id="modal-cancel">Cancel</button>
-                      <button type="submit" class="primary">Save student</button>
-                    </div>
-                  </form>
-                </div>
+  function renderPage() {
+    switch (state.route) {
+      case 'dashboard': return renderDashboard();
+      case 'student-register': return renderStudentRegister();
+      case 'students': return renderStudentDirectory();
+      case 'student-profile': return renderStudentProfile(state.routeParam);
+      case 'fees-regular': return renderStreamFees('REGULAR');
+      case 'fees-distance': return renderStreamFees('DISTANCE');
+      case 'fees-config': return renderFeeConfig();
+      case 'concessions': return renderConcessions();
+      case 'payments-collect': return renderPaymentCollect(state.routeParam);
+      case 'payments-ledger': return renderPaymentLedger();
+      case 'agents': return renderAgents('agents');
+      case 'commissions': return renderAgents('commissions');
+      case 'docs-receipts': return renderDocuments('RECEIPT');
+      case 'docs-challans': return renderDocuments('CHALLAN');
+      case 'reports': return renderReports();
+      case 'admin-institutions': return renderInstitutions();
+      case 'admin-banks': return renderBanks();
+      case 'admin-users': return renderUsers();
+      case 'admin-roles': return renderRoles();
+      case 'admin-audit': return renderAuditLogs();
+      case 'admin-settings': return renderSettings();
+      default: return renderDashboard();
+    }
+  }
+
+  // =========================================================================
+  // 7. LOGIN & AUTH
+  // =========================================================================
+  function renderLogin() {
+    return `
+      <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-md w-full overflow-hidden">
+          <div class="bg-[#0F2942] px-6 py-6 text-white">
+            <h1 class="text-lg font-bold">Student Admission &amp; Fee ERP</h1>
+            <p class="text-xs text-slate-300 mt-0.5">Single-File Demo • Data stored in browser IndexedDB</p>
+          </div>
+          <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+              <input id="login-user" type="text" required value="admin" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input id="login-pass" type="password" required value="Admin@123" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-[#0F2942] hover:bg-[#173B5E] text-white text-sm font-semibold rounded-lg">Sign In</button>
+            <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-600 space-y-1.5">
+              <div class="font-semibold">Quick Fill Role Credentials:</div>
+              <div class="flex gap-2">
+                <button type="button" onclick="quickFill('admin','Admin@123')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-medium">Admin</button>
+                <button type="button" onclick="quickFill('supervisor','Super@123')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-medium">Supervisor</button>
+                <button type="button" onclick="quickFill('clerk','Clerk@123')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-medium">Clerk</button>
               </div>
-            `;
-          }
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
 
-          if (state.modal.type === 'payment') {
-            const s = state.modal.student;
-            const draft = state.modal.draft || {};
-            const defaultAmount = draft.amount !== undefined ? draft.amount : (s.balance > 0 ? s.balance : '');
-            const defaultDate = draft.payment_date || today();
-            const defaultMode = draft.payment_mode || 'UPI';
-            return `
-              <div class="modal-backdrop" id="modal-backdrop">
-                <div class="modal-card">
-                  <form id="payment-form">
-                    <div class="modal-heading">
-                      <div>
-                        <p class="eyebrow">FEE COLLECTION</p>
-                        <h2>Record payment</h2>
-                      </div>
-                      <button type="button" class="icon-button" id="modal-close">×</button>
-                    </div>
-                    <div class="student-summary">
-                      <strong>${escapeHtml(s.full_name)}</strong>
-                      <span>${escapeHtml(s.admission_no)} · ${escapeHtml(s.university)}</span>
-                      <b>Outstanding: ${money(s.balance)}</b>
-                    </div>
-                    ${state.modal.error ? `<div class="alert error">${escapeHtml(state.modal.error)}</div>` : ''}
-                    <div class="form-grid">
-                      <label>Payment amount (₹)<input name="amount" type="number" min="0.01" max="${s.balance}" step="0.01" value="${escapeHtml(defaultAmount)}" required /></label>
-                      <label>Payment date<input name="payment_date" type="date" value="${escapeHtml(defaultDate)}" required /></label>
-                      <label>Payment mode
-                        <select name="payment_mode">
-                          ${['Cash', 'UPI', 'Bank transfer', 'Card', 'Cheque', 'Other']
-                            .map(m => `<option value="${m}" ${m === defaultMode ? 'selected' : ''}>${m}</option>`)
-                            .join('')}
-                        </select>
-                      </label>
-                      <label>Transaction / receipt reference<input name="reference" value="${escapeHtml(draft.reference || '')}" placeholder="e.g. UPI-123456" /></label>
-                      <label class="wide">Notes (optional)<input name="notes" value="${escapeHtml(draft.notes || '')}" placeholder="e.g. Semester installment" /></label>
-                    </div>
-                    <div class="modal-actions">
-                      <button type="button" class="outline" id="modal-cancel">Cancel</button>
-                      <button type="submit" class="primary">Record payment</button>
-                    </div>
-                  </form>
-                </div>
+  function quickFill(u, p) {
+    document.getElementById('login-user').value = u;
+    document.getElementById('login-pass').value = p;
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const found = state.data.users.find((x) => x.username.toLowerCase() === u.toLowerCase() && x.password === p && x.isActive);
+    if (!found) {
+      showToast('Invalid credentials or inactive account', 'error');
+      return;
+    }
+    state.user = found;
+    sessionStorage.setItem('safms_demo_user', JSON.stringify(found));
+    await logAudit('USER_LOGIN', 'USER', found.id, null, { username: found.username });
+    await refreshAllData();
+    navigate('dashboard');
+  }
+
+  function logout() {
+    state.user = null;
+    sessionStorage.removeItem('safms_demo_user');
+    render();
+  }
+
+  // =========================================================================
+  // 8. DASHBOARD
+  // =========================================================================
+  function renderDashboard() {
+    const { students, assessments, concessions, payments, commissions } = state.data;
+    const regCount = students.filter((s) => s.stream === 'REGULAR').length;
+    const distCount = students.filter((s) => s.stream === 'DISTANCE').length;
+    const confCount = students.filter((s) => s.admissionStatus === 'CONFIRMED').length;
+    const gross = assessments.filter((a) => a.status !== 'CANCELLED').reduce((s, a) => s + Number(a.feeAmount), 0);
+    const conc = concessions.reduce((s, c) => s + Number(c.concessionAmount), 0);
+    const collected = payments.reduce((s, p) => s + Number(p.amountCollected), 0);
+    const outstanding = Math.max(0, gross - conc - collected);
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCol = payments.filter((p) => p.transactionDate === today).reduce((s, p) => s + Number(p.amountCollected), 0);
+    const commPaid = commissions.filter((c) => c.paymentStatus === 'PAID').reduce((s, c) => s + Number(c.commissionAmount), 0);
+
+    const kpis = [
+      { label: 'Total Registered Students', val: students.length },
+      { label: 'Regular Education Students', val: regCount },
+      { label: 'Distance Education Students', val: distCount },
+      { label: 'Confirmed Admissions', val: confCount },
+      { label: 'Total Fee Collections', val: `₹${collected.toLocaleString()}` },
+      { label: 'Outstanding Fee Balance', val: `₹${outstanding.toLocaleString()}` },
+      { label: 'Total Concessions', val: `₹${conc.toLocaleString()}` },
+      ...(hasPerm('agents:view', 'agents:manage') ? [{ label: 'Total Commission Paid', val: `₹${commPaid.toLocaleString()}` }] : []),
+      { label: "Today's Collections", val: `₹${todayCol.toLocaleString()}` }
+    ];
+
+    const regPct = students.length ? Math.round((regCount / students.length) * 100) : 0;
+
+    return `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl font-bold text-[#0F2942]">Executive Dashboard</h1>
+          <p class="text-xs text-slate-500">Live calculations from browser IndexedDB records</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${kpis.map((k) => `
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs text-slate-500 font-medium">${k.label}</div>
+              <div class="mt-1 text-xl font-bold text-[#0F2942]">${k.val}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-[#0F2942] mb-3">Regular vs Distance Student Distribution</h2>
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>Regular Education (${regCount})</span><span>${regPct}%</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#0F2942]" style="width:${regPct}%"></div></div>
               </div>
-            `;
-          }
-
-          if (state.modal.type === 'history') {
-            const s = state.modal.student;
-            const payments = db.payments
-              .filter(p => p.student_id === s.id)
-              .sort((a, b) => b.payment_date.localeCompare(a.payment_date) || b.id - a.id);
-
-            return `
-              <div class="modal-backdrop" id="modal-backdrop">
-                <div class="modal-card">
-                  <div class="modal-heading">
-                    <div>
-                      <p class="eyebrow">PAYMENT RECORD</p>
-                      <h2>${escapeHtml(s.full_name)}</h2>
-                      <p class="muted">${escapeHtml(s.admission_no)} · Paid ${money(s.amount_paid)} of ${money(s.total_fee)}</p>
-                    </div>
-                    <button type="button" class="icon-button" id="modal-close">×</button>
-                  </div>
-                  ${
-                    !payments.length
-                      ? '<p class="empty">No payments recorded yet.</p>'
-                      : `<div class="history-list">${payments
-                          .map(
-                            p => `
-                              <div class="history-row">
-                                <div>
-                                  <strong>${money(p.amount)}</strong>
-                                  <span>${escapeHtml(p.payment_date)} · ${escapeHtml(p.payment_mode)}</span>
-                                  ${p.reference ? `<small>Ref: ${escapeHtml(p.reference)}</small>` : ''}
-                                </div>
-                                <span>${escapeHtml(p.notes || '')}</span>
-                              </div>
-                            `
-                          )
-                          .join('')}</div>`
-                  }
-                </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Distance Education (${distCount})</span><span>${100 - regPct}%</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:${100 - regPct}%"></div></div>
               </div>
-            `;
-          }
-          return '';
-        }
+            </div>
+          </div>
 
-        function attachDashboardEvents() {
-          document.getElementById('signout-btn').addEventListener('click', () => {
-            sessionStorage.removeItem(SESSION_EMAIL_KEY);
-            state.email = '';
-            state.modal = null;
-            state.error = '';
-            state.notice = '';
-            render();
-          });
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-[#0F2942] mb-3">Financial Collection Progress</h2>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span>Gross Assessed</span><strong>₹${gross.toLocaleString()}</strong></div>
+              <div class="flex justify-between"><span>Authorized Concessions</span><strong class="text-purple-700">- ₹${conc.toLocaleString()}</strong></div>
+              <div class="flex justify-between"><span>Total Collected</span><strong class="text-emerald-700">₹${collected.toLocaleString()}</strong></div>
+              <div class="flex justify-between border-t pt-2"><span>Remaining Outstanding</span><strong class="text-amber-700">₹${outstanding.toLocaleString()}</strong></div>
+            </div>
+          </div>
+        </div>
 
-          document.getElementById('reset-demo-btn').addEventListener('click', () => {
-            if (!window.confirm('Reset all student and payment records back to the original demo dataset?')) return;
-            db = clone(INITIAL_SEED);
-            saveDb(db);
-            state.filters = { university: '', course: '', academic_year: '', status: '', search: '' };
-            state.error = '';
-            state.notice = 'Demo data reset to initial sample records.';
-            render();
-          });
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 font-semibold text-sm text-[#0F2942]">Recent Admissions</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600"><tr><th class="px-4 py-2">App No</th><th class="px-4 py-2">Student</th><th class="px-4 py-2">Stream</th><th class="px-4 py-2">Status</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${students.slice(-5).reverse().map((s) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2"><button onclick="navigate('student-profile', ${s.id})" class="text-[#0F2942] font-semibold hover:underline">${escapeHtml(s.permAppNo || s.tempAppNo)}</button></td>
+                    <td class="px-4 py-2">${escapeHtml(s.studentName)} ${escapeHtml(s.surname)}</td>
+                    <td class="px-4 py-2">${s.stream}</td>
+                    <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.admissionStatus === 'CONFIRMED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${s.admissionStatus}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
 
-          document.getElementById('add-student-btn').addEventListener('click', () => {
-            state.modal = { type: 'add', error: '' };
-            render();
-          });
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 font-semibold text-sm text-[#0F2942]">Recent Transactions</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600"><tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">App No</th><th class="px-4 py-2">Mode</th><th class="px-4 py-2 text-right">Amount</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${payments.slice(-5).reverse().map((p) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2">${p.transactionDate}</td>
+                    <td class="px-4 py-2 font-medium">${escapeHtml(p.applicationNo)}</td>
+                    <td class="px-4 py-2">${p.paymentMode}</td>
+                    <td class="px-4 py-2 text-right font-semibold text-emerald-700">₹${Number(p.amountCollected).toLocaleString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
-          document.getElementById('export-btn').addEventListener('click', exportExcel);
+  // =========================================================================
+  // 9. STUDENT REGISTRATION, DIRECTORY & PROFILE
+  // =========================================================================
+  let regPhotoData = null;
+  let regSigData = null;
 
-          const closeErr = document.getElementById('close-error');
-          if (closeErr) closeErr.addEventListener('click', () => { state.error = ''; render(); });
+  function renderStudentRegister() {
+    const { academic_courses, academic_years, institution_codes } = state.data;
+    return `
+      <div class="space-y-5">
+        <div>
+          <h1 class="text-xl font-bold text-[#0F2942]">Student Registration</h1>
+          <p class="text-xs text-slate-500">Auto-generates unique Temporary Application Number. Supports 3–5 10-digit mobile numbers &amp; photo/signature preview.</p>
+        </div>
+        <form onsubmit="submitStudentRegistration(event)" class="space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-medium mb-1">Student Name *</label><input id="reg-name" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Surname *</label><input id="reg-surname" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Caste Category *</label>
+              <select id="reg-caste" class="w-full px-3 py-2 text-xs border rounded-lg"><option>OC</option><option>BC-A</option><option>BC-B</option><option>BC-D</option><option>SC</option><option>ST</option><option>EWS</option></select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Date of Birth *</label><input id="reg-dob" type="date" required value="2005-01-01" onchange="updateRegAge()" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Calculated Age</label><input id="reg-age" readonly value="21 yrs" class="w-full px-3 py-2 text-xs border bg-slate-50 rounded-lg font-semibold" /></div>
+            <div><label class="block text-xs font-medium mb-1">Education Stream *</label>
+              <select id="reg-stream" onchange="filterRegCourses()" class="w-full px-3 py-2 text-xs border rounded-lg"><option value="REGULAR">Regular Education</option><option value="DISTANCE">Distance Education</option></select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Course *</label>
+              <select id="reg-course" required class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${academic_courses.filter((c) => c.stream === 'REGULAR').map((c) => `<option value="${c.courseCode}">${c.courseName}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Academic Year *</label>
+              <select id="reg-year" required class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${academic_years.map((y) => `<option value="${y.yearCode}">${y.yearCode}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Hall Ticket No (Optional)</label><input id="reg-ht" placeholder="Unique HT No." class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Institution Code</label>
+              <select id="reg-inst" class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${institution_codes.map((i) => `<option value="${i.institutionCode}">${i.institutionCode} - ${i.institutionName}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Email</label><input id="reg-email" type="email" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div class="md:col-span-3"><label class="block text-xs font-medium mb-1">Permanent Address *</label><input id="reg-addr" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          </div>
 
-          const closeNotice = document.getElementById('close-notice');
-          if (closeNotice) closeNotice.addEventListener('click', () => { state.notice = ''; render(); });
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-semibold text-[#0F2942]">Mobile Numbers (Minimum 3 Required, 10-Digit Validation)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div><label class="block text-xs font-medium mb-1">Student Primary Mobile *</label><input id="reg-m1" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+              <div><label class="block text-xs font-medium mb-1">Father Mobile *</label><input id="reg-m2" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+              <div><label class="block text-xs font-medium mb-1">Mother Mobile *</label><input id="reg-m3" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+              <div><label class="block text-xs font-medium mb-1">Alternate Guardian Mobile</label><input id="reg-m4" pattern="[0-9]{10}" maxlength="10" placeholder="Optional 10-digit" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+              <div><label class="block text-xs font-medium mb-1">Additional Contact</label><input id="reg-m5" pattern="[0-9]{10}" maxlength="10" placeholder="Optional 10-digit" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            </div>
+          </div>
 
-          const searchInput = document.getElementById('filter-search');
-          searchInput.addEventListener('input', e => {
-            const pos = e.target.selectionStart;
-            state.filters.search = e.target.value;
-            render();
-            const el = document.getElementById('filter-search');
-            el.focus();
-            el.setSelectionRange(pos, pos);
-          });
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Passport Photo (JPEG/PNG, Max 200 KB)</label>
+              <input type="file" accept="image/jpeg,image/png" onchange="handleDemoImg(event, 'PHOTO')" class="text-xs" />
+              <div id="preview-photo" class="mt-2 w-24 h-28 bg-slate-100 border rounded flex items-center justify-center text-[10px] text-slate-400">Preview</div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Digital Signature (JPEG/PNG, Max 200 KB)</label>
+              <input type="file" accept="image/jpeg,image/png" onchange="handleDemoImg(event, 'SIG')" class="text-xs" />
+              <div id="preview-sig" class="mt-2 w-40 h-16 bg-slate-100 border rounded flex items-center justify-center text-[10px] text-slate-400">Preview</div>
+            </div>
+          </div>
 
-          document.getElementById('filter-university').addEventListener('change', e => {
-            state.filters.university = e.target.value;
-            render();
-          });
-          document.getElementById('filter-course').addEventListener('change', e => {
-            state.filters.course = e.target.value;
-            render();
-          });
-          document.getElementById('filter-year').addEventListener('change', e => {
-            state.filters.academic_year = e.target.value;
-            render();
-          });
-          document.getElementById('filter-status').addEventListener('change', e => {
-            state.filters.status = e.target.value;
-            render();
-          });
-          document.getElementById('clear-filters-btn').addEventListener('click', () => {
-            state.filters = { university: '', course: '', academic_year: '', status: '', search: '' };
-            render();
-          });
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 bg-[#0F2942] hover:bg-[#173B5E] text-white text-xs font-semibold rounded-lg">Register Student</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
 
-          document.querySelectorAll('[data-action]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const id = Number(btn.getAttribute('data-id'));
-              const action = btn.getAttribute('data-action');
-              const raw = db.students.find(s => s.id === id);
-              if (!raw) return;
-              const student = computeStudent(raw);
+  function updateRegAge() {
+    const dob = new Date(document.getElementById('reg-dob').value);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    document.getElementById('reg-age').value = `${age} yrs`;
+  }
 
-              if (action === 'pay') {
-                state.modal = { type: 'payment', student, error: '' };
-                render();
-              } else if (action === 'history') {
-                state.modal = { type: 'history', student };
-                render();
-              } else if (action === 'edit') {
-                state.modal = { type: 'edit', student, error: '' };
-                render();
-              } else if (action === 'delete') {
-                if (!window.confirm(`Delete ${student.full_name} and all payment history? This cannot be undone.`)) return;
-                db.students = db.students.filter(s => s.id !== id);
-                db.payments = db.payments.filter(p => p.student_id !== id);
-                saveDb(db);
-                state.error = '';
-                state.notice = 'Student deleted.';
-                render();
-              }
-            });
-          });
+  function filterRegCourses() {
+    const stream = document.getElementById('reg-stream').value;
+    const sel = document.getElementById('reg-course');
+    sel.innerHTML = state.data.academic_courses
+      .filter((c) => c.stream === stream)
+      .map((c) => `<option value="${c.courseCode}">${c.courseName}</option>`)
+      .join('');
+  }
 
-          const backdrop = document.getElementById('modal-backdrop');
-          if (backdrop) {
-            backdrop.addEventListener('mousedown', e => {
-              if (e.target === backdrop) {
-                state.modal = null;
-                render();
-              }
-            });
-          }
+  function handleDemoImg(e, type) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      showToast('File exceeds 200 KB limit', 'error');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (type === 'PHOTO') {
+        regPhotoData = reader.result;
+        document.getElementById('preview-photo').innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover" />`;
+      } else {
+        regSigData = reader.result;
+        document.getElementById('preview-sig').innerHTML = `<img src="${reader.result}" class="w-full h-full object-contain" />`;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
-          const modalClose = document.getElementById('modal-close');
-          if (modalClose) modalClose.addEventListener('click', () => { state.modal = null; render(); });
+  async function submitStudentRegistration(e) {
+    e.preventDefault();
+    const ht = document.getElementById('reg-ht').value.trim() || null;
+    if (ht && state.data.students.some((s) => s.hallTicketNo === ht)) {
+      showToast('Hall Ticket Number already exists', 'error');
+      return;
+    }
+    const courseCode = document.getElementById('reg-course').value;
+    const course = state.data.academic_courses.find((c) => c.courseCode === courseCode);
+    const seq = state.data.students.length + 1;
+    const tempAppNo = `TMP-2026-${String(seq).padStart(5, '0')}`;
+    const dob = document.getElementById('reg-dob').value;
+    const age = parseInt(document.getElementById('reg-age').value, 10) || 20;
 
-          const modalCancel = document.getElementById('modal-cancel');
-          if (modalCancel) modalCancel.addEventListener('click', () => { state.modal = null; render(); });
+    const contacts = [
+      { contactType: 'STUDENT_PRIMARY', mobileNumber: document.getElementById('reg-m1').value },
+      { contactType: 'FATHER', mobileNumber: document.getElementById('reg-m2').value },
+      { contactType: 'MOTHER', mobileNumber: document.getElementById('reg-m3').value }
+    ];
+    const m4 = document.getElementById('reg-m4').value.trim();
+    const m5 = document.getElementById('reg-m5').value.trim();
+    if (m4) contacts.push({ contactType: 'ALTERNATE_GUARDIAN', mobileNumber: m4 });
+    if (m5) contacts.push({ contactType: 'ADDITIONAL', mobileNumber: m5 });
 
-          const studentForm = document.getElementById('student-form');
-          if (studentForm) {
-            studentForm.addEventListener('submit', e => {
-              e.preventDefault();
-              const fd = new FormData(studentForm);
-              const payload = Object.fromEntries(fd.entries());
-              state.modal.draft = payload;
-              const { student, error } = validateStudent(payload);
-              if (error) {
-                state.modal.error = error;
-                render();
-                return;
-              }
-              const editing = state.modal.type === 'edit';
-              const editId = editing ? state.modal.student.id : null;
-              const duplicate = db.students.find(
-                s => s.admission_no.toLowerCase() === student.admission_no.toLowerCase() && s.id !== editId
-              );
-              if (duplicate) {
-                state.modal.error = 'That admission / roll number already exists.';
-                render();
-                return;
-              }
+    const id = await dbAdd('students', {
+      tempAppNo, permAppNo: null, hallTicketNo: ht,
+      studentName: document.getElementById('reg-name').value.trim(),
+      surname: document.getElementById('reg-surname').value.trim(),
+      dob, age,
+      casteCategory: document.getElementById('reg-caste').value,
+      stream: document.getElementById('reg-stream').value,
+      courseCode, courseName: course?.courseName || courseCode,
+      yearCode: document.getElementById('reg-year').value,
+      institutionCode: document.getElementById('reg-inst').value || null,
+      email: document.getElementById('reg-email').value.trim() || null,
+      permanentAddress: document.getElementById('reg-addr').value.trim(),
+      correspondenceAddress: document.getElementById('reg-addr').value.trim(),
+      admissionStatus: 'REGISTERED',
+      admissionDate: new Date().toISOString().slice(0, 10),
+      contacts,
+      photo: regPhotoData,
+      signature: regSigData
+    });
+    regPhotoData = null; regSigData = null;
+    await logAudit('STUDENT_REGISTERED', 'STUDENT', id, null, { tempAppNo }, id);
+    await refreshAllData();
+    showToast(`Student registered! Temp App No: ${tempAppNo}`);
+    navigate('student-profile', id);
+  }
 
-              if (editing) {
-                const alreadyPaid = db.payments
-                  .filter(p => p.student_id === editId)
-                  .reduce((sum, p) => sum + Number(p.amount), 0);
-                if (student.total_fee < alreadyPaid) {
-                  state.modal.error = 'Total fee cannot be less than the amount already paid.';
-                  render();
-                  return;
-                }
-                const idx = db.students.findIndex(s => s.id === editId);
-                if (idx !== -1) db.students[idx] = { id: editId, ...student };
-                state.notice = 'Student details updated.';
-              } else {
-                db.students.push({ id: db.nextStudentId++, ...student });
-                state.notice = 'Student added successfully.';
-              }
-              saveDb(db);
-              state.error = '';
-              state.modal = null;
-              render();
-            });
-          }
+  let dirSearch = '';
+  let dirStream = '';
 
-          const paymentForm = document.getElementById('payment-form');
-          if (paymentForm) {
-            paymentForm.addEventListener('submit', e => {
-              e.preventDefault();
-              const fd = new FormData(paymentForm);
-              state.modal.draft = Object.fromEntries(fd.entries());
-              const amount = Number(fd.get('amount'));
-              const payment_date = cleanText(fd.get('payment_date'), 10);
-              const payment_mode = cleanText(fd.get('payment_mode'), 20);
-              const reference = cleanText(fd.get('reference'), 80);
-              const notes = cleanText(fd.get('notes'), 200);
+  function renderStudentDirectory() {
+    const filtered = state.data.students.filter((s) => {
+      if (dirStream && s.stream !== dirStream) return false;
+      if (dirSearch) {
+        const q = dirSearch.toLowerCase();
+        const hay = `${s.studentName} ${s.surname} ${s.tempAppNo} ${s.permAppNo || ''} ${s.hallTicketNo || ''} ${(s.contacts || []).map((c) => c.mobileNumber).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 
-              if (!Number.isFinite(amount) || amount <= 0) {
-                state.modal.error = 'Enter a payment amount greater than zero.';
-                render();
-                return;
-              }
-              if (!/^\d{4}-\d{2}-\d{2}$/.test(payment_date)) {
-                state.modal.error = 'Enter a valid payment date.';
-                render();
-                return;
-              }
-              if (!['Cash', 'UPI', 'Bank transfer', 'Card', 'Cheque', 'Other'].includes(payment_mode)) {
-                state.modal.error = 'Choose a valid payment mode.';
-                render();
-                return;
-              }
-              const s = computeStudent(state.modal.student);
-              if (amount > s.balance + 0.005) {
-                state.modal.error = `Payment exceeds the remaining balance of ₹${s.balance.toFixed(2)}.`;
-                render();
-                return;
-              }
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-[#0F2942]">Student Directory</h1>
+            <p class="text-xs text-slate-500">Search by Name, Temp/Perm App No, Hall Ticket, or Mobile Number</p>
+          </div>
+          ${hasPerm('students:create') ? `<button onclick="navigate('student-register')" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">+ Register Student</button>` : ''}
+        </div>
 
-              db.payments.push({
-                id: db.nextPaymentId++,
-                student_id: s.id,
-                amount,
-                payment_date,
-                payment_mode,
-                reference,
-                notes
-              });
-              saveDb(db);
-              state.error = '';
-              state.notice = 'Payment recorded successfully.';
-              state.modal = null;
-              render();
-            });
-          }
-        }
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-3">
+          <input value="${escapeHtml(dirSearch)}" oninput="dirSearch=this.value; render()" placeholder="Search name, app no, HT no, mobile..." class="flex-1 min-w-[220px] px-3 py-2 text-xs border rounded-lg" />
+          <select onchange="dirStream=this.value; render()" class="px-3 py-2 text-xs border rounded-lg">
+            <option value="">All Streams</option>
+            <option value="REGULAR" ${dirStream === 'REGULAR' ? 'selected' : ''}>Regular Education</option>
+            <option value="DISTANCE" ${dirStream === 'DISTANCE' ? 'selected' : ''}>Distance Education</option>
+          </select>
+        </div>
 
-        render();
-      })();
-    </script>
-  </body>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr><th class="px-4 py-3">Temp App No</th><th class="px-4 py-3">Perm App No</th><th class="px-4 py-3">Student</th><th class="px-4 py-3">Stream &amp; Course</th><th class="px-4 py-3 text-right">Net Payable</th><th class="px-4 py-3 text-right">Balance</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Profile</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.map((s) => {
+                const fin = getStudentSummary(s.id);
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-[#0F2942]">${escapeHtml(s.tempAppNo)}</td>
+                    <td class="px-4 py-3 font-semibold text-emerald-700">${escapeHtml(s.permAppNo || '-')}</td>
+                    <td class="px-4 py-3 font-medium">${escapeHtml(s.studentName)} ${escapeHtml(s.surname)}</td>
+                    <td class="px-4 py-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1 ${s.stream === 'REGULAR' ? 'bg-blue-100 text-blue-800' : 'bg-indigo-100 text-indigo-800'}">${s.stream}</span>${escapeHtml(s.courseName)}</td>
+                    <td class="px-4 py-3 text-right">₹${fin.netPayable.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-amber-700">₹${fin.balance.toLocaleString()}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.admissionStatus === 'CONFIRMED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${s.admissionStatus}</span></td>
+                    <td class="px-4 py-3"><button onclick="navigate('student-profile', ${s.id})" class="text-sky-700 hover:underline font-medium">View</button></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStudentProfile(studentId) {
+    const s = state.data.students.find((x) => x.id === studentId);
+    if (!s) return `<div class="p-8 text-center text-sm text-red-600">Student not found.</div>`;
+    const fin = getStudentSummary(s.id);
+    const stuAssessments = state.data.assessments.filter((a) => a.studentId === s.id);
+    const stuPayments = state.data.payments.filter((p) => p.studentId === s.id);
+
+    return `
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <button onclick="navigate('students')" class="text-xs text-sky-700 hover:underline mb-1">← Back to Directory</button>
+            <h1 class="text-xl font-bold text-[#0F2942]">${escapeHtml(s.studentName)} ${escapeHtml(s.surname)}</h1>
+            <p class="text-xs text-slate-500">${s.stream} Education | ${escapeHtml(s.courseName)} (${escapeHtml(s.yearCode)})</p>
+          </div>
+          <div class="flex gap-2">
+            ${!s.permAppNo && hasPerm('students:confirm') ? `<button onclick="confirmStudentAdmission(${s.id})" class="px-4 py-2 bg-emerald-700 text-white text-xs font-semibold rounded-lg">Confirm Admission &amp; Assign Perm App No</button>` : ''}
+            ${hasPerm('payments:collect') ? `<button onclick="navigate('payments-collect', ${s.id})" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Collect Fee</button>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <div><div class="text-slate-500">Temp App No</div><div class="font-bold text-[#0F2942]">${escapeHtml(s.tempAppNo)}</div></div>
+            <div><div class="text-slate-500">Permanent App No</div><div class="font-bold text-emerald-700">${escapeHtml(s.permAppNo || 'Pending Confirmation')}</div></div>
+            <div><div class="text-slate-500">Hall Ticket No</div><div class="font-semibold">${escapeHtml(s.hallTicketNo || 'Not Assigned')}</div></div>
+            <div><div class="text-slate-500">DOB &amp; Age</div><div>${s.dob} (${s.age} yrs)</div></div>
+            <div><div class="text-slate-500">Caste Category</div><div>${escapeHtml(s.casteCategory)}</div></div>
+            <div><div class="text-slate-500">Status</div><div class="font-semibold">${s.admissionStatus}</div></div>
+            <div class="col-span-2 sm:col-span-3"><div class="text-slate-500">Contacts</div><div class="mt-1 flex flex-wrap gap-2">${(s.contacts || []).map((c) => `<span class="px-2 py-1 bg-slate-100 rounded">${c.contactType}: ${c.mobileNumber}</span>`).join('')}</div></div>
+            <div class="col-span-2 sm:col-span-3"><div class="text-slate-500">Address</div><div>${escapeHtml(s.permanentAddress)}</div></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col items-center justify-center gap-3">
+            <div class="w-28 h-32 bg-slate-100 border rounded overflow-hidden flex items-center justify-center text-xs text-slate-400">
+              ${s.photo ? `<img src="${s.photo}" class="w-full h-full object-cover" />` : 'No Photo'}
+            </div>
+            <div class="w-40 h-16 bg-slate-100 border rounded overflow-hidden flex items-center justify-center text-xs text-slate-400">
+              ${s.signature ? `<img src="${s.signature}" class="w-full h-full object-contain" />` : 'No Signature'}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">Gross Fee</div><div class="text-lg font-bold">₹${fin.gross.toLocaleString()}</div></div>
+          <div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">Concession</div><div class="text-lg font-bold text-purple-700">₹${fin.concession.toLocaleString()}</div></div>
+          <div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">Net Payable</div><div class="text-lg font-bold text-[#0F2942]">₹${fin.netPayable.toLocaleString()}</div></div>
+          <div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">Total Paid</div><div class="text-lg font-bold text-emerald-700">₹${fin.paid.toLocaleString()}</div></div>
+          <div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">Outstanding</div><div class="text-lg font-bold text-amber-700">₹${fin.balance.toLocaleString()}</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b font-semibold text-sm text-[#0F2942]">Fee Assessments</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50"><tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Fee Head</th><th class="px-4 py-2 text-right">Amount</th></tr></thead>
+              <tbody class="divide-y">${stuAssessments.map((a) => `<tr><td class="px-4 py-2">${a.transactionDate}</td><td class="px-4 py-2">${escapeHtml(a.feeHeadName)}</td><td class="px-4 py-2 text-right font-semibold">₹${Number(a.feeAmount).toLocaleString()}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b font-semibold text-sm text-[#0F2942]">Payments &amp; Receipts</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50"><tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Reference</th><th class="px-4 py-2 text-right">Paid</th><th class="px-4 py-2">Doc</th></tr></thead>
+              <tbody class="divide-y">${stuPayments.map((p) => {
+                const rcpt = state.data.receipts.find((r) => r.paymentId === p.id);
+                return `<tr><td class="px-4 py-2">${p.transactionDate}</td><td class="px-4 py-2">${escapeHtml(p.paymentReference)} (${p.paymentMode})</td><td class="px-4 py-2 text-right font-semibold text-emerald-700">₹${Number(p.amountCollected).toLocaleString()}</td><td class="px-4 py-2">${rcpt ? `<button onclick="openReceiptModal(${rcpt.id}, false)" class="text-sky-700 hover:underline">View</button>` : '-'}</td></tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function confirmStudentAdmission(id) {
+    const s = state.data.students.find((x) => x.id === id);
+    if (!s || s.permAppNo) return;
+    const count = state.data.students.filter((x) => x.permAppNo).length + 1;
+    const permAppNo = `APP-${s.stream === 'REGULAR' ? 'REG' : 'DIST'}-2026-${String(count).padStart(5, '0')}`;
+    s.permAppNo = permAppNo;
+    s.admissionStatus = 'CONFIRMED';
+    await dbPut('students', s);
+    await logAudit('ADMISSION_CONFIRMED', 'STUDENT', id, { permAppNo: null }, { permAppNo }, id);
+    await refreshAllData();
+    showToast(`Admission confirmed! Immutable Perm App No: ${permAppNo}`);
+    render();
+  }
+
+  // =========================================================================
+  // 10. REGULAR & DISTANCE FEES, CONFIG, CONCESSIONS
+  // =========================================================================
+  function renderStreamFees(stream) {
+    const students = state.data.students.filter((s) => s.stream === stream);
+    const heads = state.data.fee_heads.filter((h) => h.stream === stream);
+    const list = state.data.assessments.filter((a) => a.stream === stream);
+
+    return `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl font-bold text-[#0F2942]">${stream === 'REGULAR' ? 'Regular Education' : 'Distance Education'} Fee Management</h1>
+          <p class="text-xs text-slate-500">Strictly separated ${stream.toLowerCase()} stream fee heads and assessments</p>
+        </div>
+
+        <form onsubmit="addAssessment(event, '${stream}')" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="block text-xs font-medium mb-1">Student (${stream}) *</label>
+            <select id="fa-stu" required class="w-full px-3 py-2 text-xs border rounded-lg">
+              ${students.map((s) => `<option value="${s.id}">${escapeHtml(s.permAppNo || s.tempAppNo)} — ${escapeHtml(s.studentName)} ${escapeHtml(s.surname)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Fee Head *</label>
+            <select id="fa-head" required class="w-full px-3 py-2 text-xs border rounded-lg">
+              ${heads.map((h) => `<option value="${h.code}">${escapeHtml(h.name)} (${h.category})</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Amount (INR) *</label><input id="fa-amt" type="number" min="1" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Transaction Date *</label><input id="fa-date" type="date" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Description</label><input id="fa-desc" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div class="flex items-end"><button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Save Assessment</button></div>
+        </form>
+
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Tx Date</th><th class="px-4 py-2.5">Student</th><th class="px-4 py-2.5">Category</th><th class="px-4 py-2.5">Fee Head</th><th class="px-4 py-2.5 text-right">Amount</th><th class="px-4 py-2.5">Status</th></tr></thead>
+            <tbody class="divide-y">
+              ${list.map((a) => {
+                const st = state.data.students.find((x) => x.id === a.studentId);
+                return `<tr><td class="px-4 py-2.5">${a.transactionDate}</td><td class="px-4 py-2.5">${escapeHtml(st?.studentName)} ${escapeHtml(st?.surname)}</td><td class="px-4 py-2.5">${a.category}</td><td class="px-4 py-2.5 font-medium">${escapeHtml(a.feeHeadName)}</td><td class="px-4 py-2.5 text-right font-semibold">₹${Number(a.feeAmount).toLocaleString()}</td><td class="px-4 py-2.5">${a.status}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function addAssessment(e, stream) {
+    e.preventDefault();
+    const studentId = Number(document.getElementById('fa-stu').value);
+    const feeHeadCode = document.getElementById('fa-head').value;
+    const head = state.data.fee_heads.find((h) => h.code === feeHeadCode);
+    const stu = state.data.students.find((s) => s.id === studentId);
+    if (!stu || stu.stream !== stream) {
+      showToast('Stream mismatch', 'error'); return;
+    }
+    const feeAmount = Number(document.getElementById('fa-amt').value);
+    const transactionDate = document.getElementById('fa-date').value;
+    const id = await dbAdd('assessments', {
+      studentId, stream, feeHeadCode, feeHeadName: head.name, category: head.category,
+      yearCode: stu.yearCode, feeAmount, transactionDate,
+      description: document.getElementById('fa-desc').value, status: 'PENDING', enteredBy: state.user.username
+    });
+    await logAudit('FEE_ASSESSMENT_CREATED', 'ASSESSMENT', id, null, { studentId, feeHeadCode, feeAmount }, studentId);
+    await refreshAllData();
+    showToast(`${stream} fee assessment saved.`);
+    render();
+  }
+
+  function renderFeeConfig() {
+    return `
+      <div class="space-y-6">
+        <h1 class="text-xl font-bold text-[#0F2942]">Fee Structure Configuration</h1>
+        <form onsubmit="addFeeConfig(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div><label class="block text-xs font-medium mb-1">Fee Head</label>
+            <select id="fc-head" class="w-full px-3 py-2 text-xs border rounded-lg">
+              ${state.data.fee_heads.map((h) => `<option value="${h.code}">[${h.stream}] ${escapeHtml(h.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Amount (INR)</label><input id="fc-amt" type="number" min="0" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Effective From</label><input id="fc-date" type="date" required value="2026-06-01" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Config</button>
+        </form>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Stream</th><th class="px-4 py-2.5">Fee Head</th><th class="px-4 py-2.5 text-right">Amount</th><th class="px-4 py-2.5">Effective From</th></tr></thead>
+            <tbody class="divide-y">${state.data.fee_configurations.map((c) => `<tr><td class="px-4 py-2.5">${c.stream}</td><td class="px-4 py-2.5 font-medium">${escapeHtml(c.feeHeadName)}</td><td class="px-4 py-2.5 text-right font-semibold">₹${Number(c.amount).toLocaleString()}</td><td class="px-4 py-2.5">${c.effectiveFrom}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function addFeeConfig(e) {
+    e.preventDefault();
+    const head = state.data.fee_heads.find((h) => h.code === document.getElementById('fc-head').value);
+    await dbAdd('fee_configurations', {
+      feeHeadCode: head.code, feeHeadName: head.name, stream: head.stream, courseCode: 'ALL',
+      yearCode: '2026-2027', amount: Number(document.getElementById('fc-amt').value),
+      effectiveFrom: document.getElementById('fc-date').value
+    });
+    await refreshAllData();
+    showToast('Fee configuration saved.');
+    render();
+  }
+
+  function renderConcessions() {
+    return `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl font-bold text-[#0F2942]">Concession Management</h1>
+          <p class="text-xs text-slate-500">Supervisor &amp; Admin only. Automatically adjusts Net Payable = Gross Fee − Authorized Concession.</p>
+        </div>
+        ${hasPerm('concessions:approve') ? `
+          <form onsubmit="addConcession(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-medium mb-1">Student *</label>
+              <select id="con-stu" required class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${state.data.students.map((s) => `<option value="${s.id}">${escapeHtml(s.permAppNo || s.tempAppNo)} — ${escapeHtml(s.studentName)} ${escapeHtml(s.surname)}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Concession Amount *</label><input id="con-amt" type="number" min="1" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Reason *</label><input id="con-reason" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Authorization Notes *</label><input id="con-notes" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div class="flex items-end"><button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Authorize Concession</button></div>
+          </form>
+        ` : ''}
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Date</th><th class="px-4 py-2.5">Student</th><th class="px-4 py-2.5 text-right">Gross Fee</th><th class="px-4 py-2.5 text-right">Concession</th><th class="px-4 py-2.5">Reason</th><th class="px-4 py-2.5">Approved By</th></tr></thead>
+            <tbody class="divide-y">
+              ${state.data.concessions.map((c) => {
+                const st = state.data.students.find((x) => x.id === c.studentId);
+                return `<tr><td class="px-4 py-2.5">${c.approvalDate}</td><td class="px-4 py-2.5">${escapeHtml(st?.studentName)} ${escapeHtml(st?.surname)}</td><td class="px-4 py-2.5 text-right">₹${Number(c.originalGrossFee).toLocaleString()}</td><td class="px-4 py-2.5 text-right font-semibold text-purple-700">₹${Number(c.concessionAmount).toLocaleString()}</td><td class="px-4 py-2.5">${escapeHtml(c.reason)}</td><td class="px-4 py-2.5">${escapeHtml(c.approvedBy)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function addConcession(e) {
+    e.preventDefault();
+    if (!hasPerm('concessions:approve')) { showToast('Forbidden', 'error'); return; }
+    const studentId = Number(document.getElementById('con-stu').value);
+    const amt = Number(document.getElementById('con-amt').value);
+    const fin = getStudentSummary(studentId);
+    if (amt > fin.netPayable) {
+      showToast(`Concession cannot exceed Net Payable (₹${fin.netPayable})`, 'error'); return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const id = await dbAdd('concessions', {
+      studentId, originalGrossFee: fin.gross, concessionAmount: amt,
+      reason: document.getElementById('con-reason').value,
+      authorizationNotes: document.getElementById('con-notes').value,
+      approvedBy: state.user.fullName, approvalDate: today, transactionDate: today
+    });
+    await logAudit('CONCESSION_APPROVED', 'CONCESSION', id, { netPayable: fin.netPayable }, { concessionAmount: amt }, studentId);
+    await refreshAllData();
+    showToast('Concession authorized.');
+    render();
+  }
+
+  // =========================================================================
+  // 11. PAYMENTS, LEDGER, AGENTS & COMMISSIONS
+  // =========================================================================
+  function renderPaymentCollect(preStudentId = null) {
+    return `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl font-bold text-[#0F2942]">Payment Collection &amp; Allocation</h1>
+          <p class="text-xs text-slate-500">Allocations across UDF, UTF, Exam, Records, ID Card &amp; Practicals must reconcile with Amount Collected.</p>
+        </div>
+        <form onsubmit="submitPayment(event)" class="space-y-5">
+          <div class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Student *</label>
+              <select id="pay-stu" required class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${state.data.students.map((s) => {
+                  const fin = getStudentSummary(s.id);
+                  return `<option value="${s.id}" ${preStudentId === s.id ? 'selected' : ''}>${escapeHtml(s.permAppNo || s.tempAppNo)} — ${escapeHtml(s.studentName)} ${escapeHtml(s.surname)} (${s.stream}) | Bal: ₹${fin.balance.toLocaleString()}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Document Type *</label>
+              <select id="pay-doctype" class="w-full px-3 py-2 text-xs border rounded-lg"><option value="RECEIPT">Fee Receipt</option><option value="CHALLAN">Bank Challan</option></select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Amount Collected (INR) *</label><input id="pay-amt" type="number" min="1" required oninput="updateAllocSum()" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Payment Mode *</label>
+              <select id="pay-mode" class="w-full px-3 py-2 text-xs border rounded-lg"><option>CASH</option><option>UPI</option><option>CARD</option><option>NEFT_RTGS</option><option>DD</option><option>CHALLAN</option></select>
+            </div>
+            <div><label class="block text-xs font-medium mb-1">Unique Reference *</label><input id="pay-ref" required placeholder="TXN / UTR Ref" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Transaction Date *</label><input id="pay-date" type="date" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Bank Account</label>
+              <select id="pay-bank" class="w-full px-3 py-2 text-xs border rounded-lg">
+                ${state.data.bank_accounts.map((b) => `<option value="${b.id}">${escapeHtml(b.bankName)} - ${b.accountNumber} (${b.ifscCode})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border p-5 shadow-sm space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+              <h2 class="text-sm font-semibold text-[#0F2942]">Incoming Fee Allocation Heads</h2>
+              <div id="alloc-status" class="text-xs font-bold text-amber-700">Allocated: ₹0 / ₹0</div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              ${['UDF', 'UTF', 'EXAM_FEE', 'RECORDS_FEE', 'ID_CARD_FEE', 'PRACTICALS_FEE'].map((h) => `
+                <div><label class="block text-xs font-medium mb-1">${h.replace(/_/g, ' ')}</label><input id="alloc-${h}" type="number" min="0" value="0" oninput="updateAllocSum()" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Record Payment &amp; Generate Document</button></div>
+        </form>
+      </div>
+    `;
+  }
+
+  function updateAllocSum() {
+    const target = Number(document.getElementById('pay-amt').value) || 0;
+    const sum = ['UDF', 'UTF', 'EXAM_FEE', 'RECORDS_FEE', 'ID_CARD_FEE', 'PRACTICALS_FEE']
+      .reduce((s, h) => s + (Number(document.getElementById(`alloc-${h}`).value) || 0), 0);
+    const el = document.getElementById('alloc-status');
+    el.textContent = `Allocated: ₹${sum.toFixed(2)} / ₹${target.toFixed(2)}`;
+    el.className = `text-xs font-bold ${target > 0 && Math.abs(sum - target) <= 0.01 ? 'text-emerald-700' : 'text-amber-700'}`;
+  }
+
+  async function submitPayment(e) {
+    e.preventDefault();
+    const studentId = Number(document.getElementById('pay-stu').value);
+    const amountCollected = Number(document.getElementById('pay-amt').value);
+    const paymentReference = document.getElementById('pay-ref').value.trim();
+    if (state.data.payments.some((p) => p.paymentReference === paymentReference)) {
+      showToast('Duplicate payment reference detected!', 'error'); return;
+    }
+    const allocations = ['UDF', 'UTF', 'EXAM_FEE', 'RECORDS_FEE', 'ID_CARD_FEE', 'PRACTICALS_FEE']
+      .map((h) => ({ allocationHead: h, allocatedAmount: Number(document.getElementById(`alloc-${h}`).value) || 0 }))
+      .filter((a) => a.allocatedAmount > 0);
+    const allocSum = allocations.reduce((s, a) => s + a.allocatedAmount, 0);
+    if (Math.abs(allocSum - amountCollected) > 0.01) {
+      showToast('Allocations must equal Amount Collected!', 'error'); return;
+    }
+
+    const stu = state.data.students.find((s) => s.id === studentId);
+    const receiptType = document.getElementById('pay-doctype').value;
+    const paymentId = await dbAdd('payments', {
+      studentId, stream: stu.stream, applicationNo: stu.permAppNo || stu.tempAppNo,
+      paymentReference, amountCollected, paymentMode: document.getElementById('pay-mode').value,
+      transactionDate: document.getElementById('pay-date').value,
+      bankAccountId: Number(document.getElementById('pay-bank').value) || null,
+      receivedBy: state.user.fullName, createdAt: new Date().toISOString(), allocations
+    });
+
+    await refreshAllData();
+    const fin = getStudentSummary(studentId);
+    const rcptNum = `${receiptType === 'CHALLAN' ? 'CHLN' : 'RCPT'}-2026-${String(state.data.receipts.length + 1).padStart(6, '0')}`;
+    const rcptId = await dbAdd('receipts', {
+      receiptNumber: rcptNum, receiptType, paymentId, studentId,
+      grossAmount: fin.gross, concessionAmount: fin.concession, netPayable: fin.netPayable,
+      amountPaid: amountCollected, remainingBalance: fin.balance,
+      printCount: 1, generatedBy: state.user.fullName, createdAt: new Date().toISOString()
+    });
+    await logAudit('PAYMENT_COLLECTED', 'PAYMENT', paymentId, null, { paymentReference, amountCollected, rcptNum }, studentId);
+    await refreshAllData();
+    showToast(`Payment recorded! ${rcptNum} generated.`);
+    openReceiptModal(rcptId, false);
+  }
+
+  function renderPaymentLedger() {
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">Payment &amp; Allocation Ledger</h1>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">App No</th><th class="px-4 py-3">Stream</th><th class="px-4 py-3">Reference &amp; Mode</th><th class="px-4 py-3">Allocations</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3">Received By</th></tr></thead>
+            <tbody class="divide-y">
+              ${state.data.payments.map((p) => `
+                <tr>
+                  <td class="px-4 py-3">${p.transactionDate}</td>
+                  <td class="px-4 py-3 font-medium">${escapeHtml(p.applicationNo)}</td>
+                  <td class="px-4 py-3">${p.stream}</td>
+                  <td class="px-4 py-3">${escapeHtml(p.paymentReference)} (${p.paymentMode})</td>
+                  <td class="px-4 py-3">${(p.allocations || []).map((a) => `<span class="px-1.5 py-0.5 bg-slate-100 rounded text-[10px] mr-1">${a.allocationHead}: ₹${a.allocatedAmount}</span>`).join('')}</td>
+                  <td class="px-4 py-3 text-right font-bold text-emerald-700">₹${Number(p.amountCollected).toLocaleString()}</td>
+                  <td class="px-4 py-3">${escapeHtml(p.receivedBy)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAgents(mode) {
+    const canManage = hasPerm('agents:manage');
+    return `
+      <div class="space-y-6">
+        <h1 class="text-xl font-bold text-[#0F2942]">${mode === 'agents' ? 'Agent Management' : 'Agent Commission Payments'}</h1>
+        ${mode === 'agents' && canManage ? `
+          <form onsubmit="addAgent(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-medium mb-1">Agent Code *</label><input id="ag-code" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Agent Name *</label><input id="ag-name" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <div><label class="block text-xs font-medium mb-1">Mobile</label><input id="ag-mob" maxlength="10" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Agent</button>
+          </form>
+        ` : ''}
+        ${mode === 'commissions' && canManage ? `
+          <form onsubmit="addCommission(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-medium mb-1">Agent *</label><select id="cm-ag" class="w-full px-3 py-2 text-xs border rounded-lg">${state.data.agents.map((a) => `<option value="${a.id}">${escapeHtml(a.agentName)}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-medium mb-1">Student *</label><select id="cm-stu" class="w-full px-3 py-2 text-xs border rounded-lg">${state.data.students.map((s) => `<option value="${s.id}">${escapeHtml(s.permAppNo || s.tempAppNo)} — ${escapeHtml(s.studentName)}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-medium mb-1">Amount *</label><input id="cm-amt" type="number" min="1" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+            <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Record Commission</button>
+          </form>
+        ` : ''}
+
+        ${mode === 'agents' ? `
+          <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Code</th><th class="px-4 py-2.5">Name</th><th class="px-4 py-2.5">Mobile</th><th class="px-4 py-2.5 text-right">Total Commission</th></tr></thead>
+              <tbody class="divide-y">${state.data.agents.map((a) => {
+                const tot = state.data.commissions.filter((c) => c.agentId === a.id).reduce((s, c) => s + Number(c.commissionAmount), 0);
+                return `<tr><td class="px-4 py-2.5 font-bold">${escapeHtml(a.agentCode)}</td><td class="px-4 py-2.5">${escapeHtml(a.agentName)}</td><td class="px-4 py-2.5">${escapeHtml(a.mobileNumber || '-')}</td><td class="px-4 py-2.5 text-right font-semibold">₹${tot.toLocaleString()}</td></tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Agent</th><th class="px-4 py-2.5">App No</th><th class="px-4 py-2.5 text-right">Commission</th><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5">Reference</th>${canManage ? '<th class="px-4 py-2.5">Action</th>' : ''}</tr></thead>
+              <tbody class="divide-y">${state.data.commissions.map((c) => {
+                const ag = state.data.agents.find((a) => a.id === c.agentId);
+                return `<tr><td class="px-4 py-2.5">${escapeHtml(ag?.agentName)}</td><td class="px-4 py-2.5">${escapeHtml(c.linkedAppNo)}</td><td class="px-4 py-2.5 text-right font-semibold">₹${Number(c.commissionAmount).toLocaleString()}</td><td class="px-4 py-2.5">${c.paymentStatus}</td><td class="px-4 py-2.5">${escapeHtml(c.transactionReference || '-')}</td>${canManage ? `<td class="px-4 py-2.5">${c.paymentStatus !== 'PAID' ? `<button onclick="disburseComm(${c.id})" class="px-2 py-1 bg-emerald-700 text-white rounded text-[11px]">Mark Paid</button>` : 'Paid'}</td>` : ''}</tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  async function addAgent(e) {
+    e.preventDefault();
+    await dbAdd('agents', { agentCode: document.getElementById('ag-code').value, agentName: document.getElementById('ag-name').value, mobileNumber: document.getElementById('ag-mob').value });
+    await refreshAllData(); showToast('Agent added.'); render();
+  }
+
+  async function addCommission(e) {
+    e.preventDefault();
+    const stu = state.data.students.find((s) => s.id === Number(document.getElementById('cm-stu').value));
+    await dbAdd('commissions', { agentId: Number(document.getElementById('cm-ag').value), studentId: stu.id, linkedAppNo: stu.permAppNo || stu.tempAppNo, commissionAmount: Number(document.getElementById('cm-amt').value), paymentStatus: 'PENDING' });
+    await refreshAllData(); showToast('Commission recorded.'); render();
+  }
+
+  async function disburseComm(id) {
+    const c = state.data.commissions.find((x) => x.id === id);
+    const ref = prompt('Enter Transaction Reference (e.g. NEFT-2026-01):');
+    if (!ref) return;
+    c.paymentStatus = 'PAID';
+    c.paymentDate = new Date().toISOString().slice(0, 10);
+    c.transactionReference = ref;
+    c.authorizedBy = state.user.fullName;
+    await dbPut('commissions', c);
+    await logAudit('COMMISSION_PAID', 'COMMISSION', id, null, { ref });
+    await refreshAllData(); showToast('Commission disbursed.'); render();
+  }
+
+  // =========================================================================
+  // 12. DOCUMENTS (RECEIPTS / CHALLANS + PRINTABLE MODAL) & REPORTS
+  // =========================================================================
+  function renderDocuments(docType) {
+    const list = state.data.receipts.filter((r) => r.receiptType === docType);
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">${docType === 'RECEIPT' ? 'Fee Receipts' : 'Bank Payment Challans'}</h1>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-3">Document No</th><th class="px-4 py-3">Student</th><th class="px-4 py-3 text-right">Amount Paid</th><th class="px-4 py-3 text-right">Balance</th><th class="px-4 py-3">Actions</th></tr></thead>
+            <tbody class="divide-y">
+              ${list.map((r) => {
+                const st = state.data.students.find((x) => x.id === r.studentId);
+                return `<tr><td class="px-4 py-3 font-bold text-[#0F2942]">${escapeHtml(r.receiptNumber)}</td><td class="px-4 py-3">${escapeHtml(st?.studentName)} ${escapeHtml(st?.surname)}</td><td class="px-4 py-3 text-right font-semibold text-emerald-700">₹${Number(r.amountPaid).toLocaleString()}</td><td class="px-4 py-3 text-right">₹${Number(r.remainingBalance).toLocaleString()}</td><td class="px-4 py-3 flex gap-2"><button onclick="openReceiptModal(${r.id}, false)" class="px-2.5 py-1 bg-[#0F2942] text-white rounded text-[11px]">Print / PDF</button>${hasPerm('documents:reprint') ? `<button onclick="openReceiptModal(${r.id}, true)" class="px-2.5 py-1 bg-amber-100 text-amber-900 rounded text-[11px]">Reprint</button>` : ''}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function openReceiptModal(receiptId, isReprint) {
+    const r = state.data.receipts.find((x) => x.id === receiptId);
+    if (!r) return;
+    if (isReprint) {
+      r.printCount = (r.printCount || 1) + 1;
+      await dbPut('receipts', r);
+      await logAudit('RECEIPT_REPRINTED', 'RECEIPT', r.id, null, { printCount: r.printCount }, r.studentId);
+      await refreshAllData();
+    }
+    const p = state.data.payments.find((x) => x.id === r.paymentId);
+    const s = state.data.students.find((x) => x.id === r.studentId);
+    const b = state.data.bank_accounts.find((x) => x.id === p?.bankAccountId) || state.data.bank_accounts[0];
+
+    document.getElementById('modal-root').innerHTML = `
+      <div class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-xl max-w-2xl w-full shadow-2xl overflow-hidden">
+          <div id="print-area" class="p-8 space-y-5 text-xs text-slate-800">
+            <div class="bg-[#0F2942] text-white p-4 rounded-lg flex justify-between items-center">
+              <div>
+                <div class="text-base font-bold">Student Admission &amp; Fee Management System</div>
+                <div class="text-[11px] text-slate-200">${r.receiptType === 'CHALLAN' ? 'OFFICIAL BANK PAYMENT CHALLAN' : 'OFFICIAL FEE RECEIPT'} | ${s?.stream} EDUCATION</div>
+              </div>
+              ${(isReprint || r.printCount > 1) ? `<span class="px-2 py-1 bg-amber-400 text-slate-900 font-bold rounded text-[10px]">DUPLICATE / REPRINT (Copy #${r.printCount})</span>` : ''}
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-b pb-3">
+              <div><strong>Receipt No:</strong> ${escapeHtml(r.receiptNumber)}</div>
+              <div><strong>Transaction Date:</strong> ${p?.transactionDate}</div>
+              <div><strong>Payment Reference:</strong> ${escapeHtml(p?.paymentReference)}</div>
+              <div><strong>Payment Mode:</strong> ${p?.paymentMode}</div>
+              <div><strong>Received By:</strong> ${escapeHtml(p?.receivedBy)}</div>
+              <div><strong>System Timestamp:</strong> ${new Date(r.createdAt).toLocaleString()}</div>
+            </div>
+            <div class="border rounded-lg p-3 grid grid-cols-2 gap-2">
+              <div class="col-span-2 font-bold text-[#0F2942]">STUDENT DETAILS</div>
+              <div><strong>Name:</strong> ${escapeHtml(s?.studentName)} ${escapeHtml(s?.surname)}</div>
+              <div><strong>App No:</strong> ${escapeHtml(s?.permAppNo || s?.tempAppNo)}</div>
+              <div><strong>Hall Ticket:</strong> ${escapeHtml(s?.hallTicketNo || 'N/A')}</div>
+              <div><strong>Course:</strong> ${escapeHtml(s?.courseName)}</div>
+            </div>
+            <table class="w-full border text-left">
+              <thead class="bg-slate-100"><tr><th class="p-2 border">Allocation Head</th><th class="p-2 border text-right">Amount (INR)</th></tr></thead>
+              <tbody>${(p?.allocations || []).map((a) => `<tr><td class="p-2 border">${a.allocationHead.replace(/_/g, ' ')}</td><td class="p-2 border text-right">₹${Number(a.allocatedAmount).toLocaleString()}</td></tr>`).join('')}</tbody>
+            </table>
+            <div class="space-y-1 text-right">
+              <div>Gross Fee: <strong>₹${Number(r.grossAmount).toLocaleString()}</strong></div>
+              <div>Authorized Concession: <strong>₹${Number(r.concessionAmount).toLocaleString()}</strong></div>
+              <div>Net Payable: <strong>₹${Number(r.netPayable).toLocaleString()}</strong></div>
+              <div class="text-emerald-700 text-sm">Amount Paid: <strong>₹${Number(r.amountPaid).toLocaleString()}</strong></div>
+              <div class="text-amber-700">Remaining Balance: <strong>₹${Number(r.remainingBalance).toLocaleString()}</strong></div>
+            </div>
+            <div class="border rounded-lg p-3 grid grid-cols-2 gap-2 bg-slate-50">
+              <div class="col-span-2 font-bold text-[#0F2942]">BANKING DETAILS</div>
+              <div><strong>Institution Code:</strong> ${escapeHtml(s?.institutionCode || 'INST-001')}</div>
+              <div><strong>Bank:</strong> ${escapeHtml(b?.bankName || 'N/A')}</div>
+              <div><strong>Account No:</strong> ${escapeHtml(b?.accountNumber || 'N/A')}</div>
+              <div><strong>IFSC Code:</strong> ${escapeHtml(b?.ifscCode || 'N/A')}</div>
+            </div>
+          </div>
+          <div class="px-6 py-3 bg-slate-50 border-t flex justify-end gap-2 no-print">
+            <button onclick="document.getElementById('modal-root').innerHTML=''" class="px-4 py-2 bg-slate-200 rounded-lg text-xs font-semibold">Close</button>
+            <button onclick="window.print()" class="px-4 py-2 bg-[#0F2942] text-white rounded-lg text-xs font-semibold">Print / Save as PDF</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  let selectedReport = 'student-admission';
+  function getReportData(type) {
+    const { students, payments, concessions, commissions, agents } = state.data;
+    if (type === 'student-admission' || type === 'regular-students' || type === 'distance-students') {
+      const list = students.filter((s) => type === 'regular-students' ? s.stream === 'REGULAR' : type === 'distance-students' ? s.stream === 'DISTANCE' : true);
+      return {
+        cols: ['Temp App No', 'Perm App No', 'Name', 'Stream', 'Course', 'Category', 'Status', 'Admission Date'],
+        rows: list.map((s) => [s.tempAppNo, s.permAppNo || '-', `${s.studentName} ${s.surname}`, s.stream, s.courseName, s.casteCategory, s.admissionStatus, s.admissionDate])
+      };
+    }
+    if (type === 'outstanding-balance') {
+      return {
+        cols: ['App No', 'Student', 'Stream', 'Gross', 'Concession', 'Net Payable', 'Paid', 'Balance'],
+        rows: students.map((s) => {
+          const f = getStudentSummary(s.id);
+          return [s.permAppNo || s.tempAppNo, `${s.studentName} ${s.surname}`, s.stream, f.gross, f.concession, f.netPayable, f.paid, f.balance];
+        })
+      };
+    }
+    if (type === 'concessions') {
+      return {
+        cols: ['Approval Date', 'Student', 'Gross Fee', 'Concession', 'Reason', 'Approved By'],
+        rows: concessions.map((c) => {
+          const st = students.find((x) => x.id === c.studentId);
+          return [c.approvalDate, `${st?.studentName} ${st?.surname}`, c.originalGrossFee, c.concessionAmount, c.reason, c.approvedBy];
+        })
+      };
+    }
+    if (type === 'agent-commission') {
+      return {
+        cols: ['Agent', 'Linked App No', 'Commission', 'Status', 'Payment Date', 'Reference'],
+        rows: commissions.map((c) => [agents.find((a) => a.id === c.agentId)?.agentName || '-', c.linkedAppNo, c.commissionAmount, c.paymentStatus, c.paymentDate || '-', c.transactionReference || '-'])
+      };
+    }
+    return {
+      cols: ['Tx Date', 'App No', 'Stream', 'Reference', 'Mode', 'Amount', 'Received By'],
+      rows: payments.map((p) => [p.transactionDate, p.applicationNo, p.stream, p.paymentReference, p.paymentMode, p.amountCollected, p.receivedBy])
+    };
+  }
+
+  function renderReports() {
+    const r = getReportData(selectedReport);
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <h1 class="text-xl font-bold text-[#0F2942]">Reports &amp; Exports</h1>
+          <div class="flex gap-2">
+            <button onclick="exportReportCsv()" class="px-3 py-2 bg-emerald-700 text-white text-xs font-semibold rounded-lg">Export Excel (CSV)</button>
+            <button onclick="window.print()" class="px-3 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Print / Export PDF</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border p-4 shadow-sm no-print">
+          <select onchange="selectedReport=this.value; render()" class="px-3 py-2 text-xs border rounded-lg w-full max-w-md">
+            <option value="student-admission" ${selectedReport === 'student-admission' ? 'selected' : ''}>1. Student Admission Report</option>
+            <option value="regular-students" ${selectedReport === 'regular-students' ? 'selected' : ''}>2. Regular Education Student Report</option>
+            <option value="distance-students" ${selectedReport === 'distance-students' ? 'selected' : ''}>3. Distance Education Student Report</option>
+            <option value="outstanding-balance" ${selectedReport === 'outstanding-balance' ? 'selected' : ''}>4. Outstanding Balance Report</option>
+            <option value="concessions" ${selectedReport === 'concessions' ? 'selected' : ''}>5. Concession Report</option>
+            ${hasPerm('reports:commission') ? `<option value="agent-commission" ${selectedReport === 'agent-commission' ? 'selected' : ''}>6. Agent Commission Report</option>` : ''}
+            <option value="transaction-history" ${selectedReport === 'transaction-history' ? 'selected' : ''}>7. Transaction History Report</option>
+          </select>
+        </div>
+        <div id="print-area" class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b"><tr>${r.cols.map((c) => `<th class="px-4 py-3">${c}</th>`).join('')}</tr></thead>
+            <tbody class="divide-y">${r.rows.map((row) => `<tr>${row.map((cell) => `<td class="px-4 py-2.5">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function exportReportCsv() {
+    const r = getReportData(selectedReport);
+    const csv = [r.cols.join(','), ...r.rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${selectedReport}.csv`;
+    a.click();
+  }
+
+  // =========================================================================
+  // 13. ADMINISTRATION PAGES
+  // =========================================================================
+  function renderInstitutions() {
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">Institutional Configuration</h1>
+        <form onsubmit="addInst(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div><label class="block text-xs font-medium mb-1">Code *</label><input id="in-code" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Name *</label><input id="in-name" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Stream</label><select id="in-stream" class="w-full px-3 py-2 text-xs border rounded-lg"><option>BOTH</option><option>REGULAR</option><option>DISTANCE</option></select></div>
+          <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Institution</button>
+        </form>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Code</th><th class="px-4 py-2.5">Name</th><th class="px-4 py-2.5">Stream</th></tr></thead>
+          <tbody class="divide-y">${state.data.institution_codes.map((i) => `<tr><td class="px-4 py-2.5 font-bold">${escapeHtml(i.institutionCode)}</td><td class="px-4 py-2.5">${escapeHtml(i.institutionName)}</td><td class="px-4 py-2.5">${i.stream}</td></tr>`).join('')}</tbody></table>
+        </div>
+      </div>
+    `;
+  }
+  async function addInst(e) { e.preventDefault(); await dbAdd('institution_codes', { institutionCode: document.getElementById('in-code').value, institutionName: document.getElementById('in-name').value, stream: document.getElementById('in-stream').value }); await refreshAllData(); showToast('Institution added.'); render(); }
+
+  function renderBanks() {
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">Bank Account Configuration</h1>
+        <form onsubmit="addBank(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div><label class="block text-xs font-medium mb-1">Bank Name *</label><input id="bk-name" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Account No *</label><input id="bk-acct" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">IFSC Code *</label><input id="bk-ifsc" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Purpose *</label><input id="bk-purp" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div class="md:col-span-4 flex justify-end"><button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Bank</button></div>
+        </form>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Bank</th><th class="px-4 py-2.5">Account No</th><th class="px-4 py-2.5">IFSC</th><th class="px-4 py-2.5">Purpose</th></tr></thead>
+          <tbody class="divide-y">${state.data.bank_accounts.map((b) => `<tr><td class="px-4 py-2.5">${escapeHtml(b.bankName)}</td><td class="px-4 py-2.5 font-bold">${escapeHtml(b.accountNumber)}</td><td class="px-4 py-2.5">${escapeHtml(b.ifscCode)}</td><td class="px-4 py-2.5">${escapeHtml(b.targetPurpose)}</td></tr>`).join('')}</tbody></table>
+        </div>
+      </div>
+    `;
+  }
+  async function addBank(e) { e.preventDefault(); await dbAdd('bank_accounts', { bankName: document.getElementById('bk-name').value, accountNumber: document.getElementById('bk-acct').value, ifscCode: document.getElementById('bk-ifsc').value.toUpperCase(), targetPurpose: document.getElementById('bk-purp').value }); await refreshAllData(); showToast('Bank account added.'); render(); }
+
+  function renderUsers() {
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">User Management</h1>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Username</th><th class="px-4 py-2.5">Full Name</th><th class="px-4 py-2.5">Role</th><th class="px-4 py-2.5">Status</th></tr></thead>
+          <tbody class="divide-y">${state.data.users.map((u) => `<tr><td class="px-4 py-2.5 font-medium">${escapeHtml(u.username)}</td><td class="px-4 py-2.5">${escapeHtml(u.fullName)}</td><td class="px-4 py-2.5">${escapeHtml(u.roleName)}</td><td class="px-4 py-2.5">${u.isActive ? 'Active' : 'Inactive'}</td></tr>`).join('')}</tbody></table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRoles() {
+    const allPerms = ROLE_PERMS.ADMIN;
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">Roles &amp; Permissions Matrix</h1>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Permission</th><th class="px-4 py-2.5 text-center">CLERK</th><th class="px-4 py-2.5 text-center">SUPERVISOR</th><th class="px-4 py-2.5 text-center">ADMIN</th></tr></thead>
+            <tbody class="divide-y">${allPerms.map((p) => `<tr><td class="px-4 py-2">${p}</td><td class="px-4 py-2 text-center">${ROLE_PERMS.CLERK.includes(p) ? '✅' : '—'}</td><td class="px-4 py-2 text-center">${ROLE_PERMS.SUPERVISOR.includes(p) ? '✅' : '—'}</td><td class="px-4 py-2 text-center">✅</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAuditLogs() {
+    return `
+      <div class="space-y-5">
+        <h1 class="text-xl font-bold text-[#0F2942]">Audit Logs (Write-Once)</h1>
+        <div class="bg-white rounded-xl border shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50"><tr><th class="px-4 py-2.5">Timestamp</th><th class="px-4 py-2.5">User</th><th class="px-4 py-2.5">Action</th><th class="px-4 py-2.5">Entity</th><th class="px-4 py-2.5">Details</th></tr></thead>
+            <tbody class="divide-y">${[...state.data.audit_logs].reverse().map((l) => `<tr><td class="px-4 py-2">${new Date(l.createdAt).toLocaleString()}</td><td class="px-4 py-2 font-medium">${escapeHtml(l.username)} (${l.roleCode})</td><td class="px-4 py-2 font-semibold text-[#0F2942]">${escapeHtml(l.actionPerformed)}</td><td class="px-4 py-2">${escapeHtml(l.entityType)} #${escapeHtml(l.entityId)}</td><td class="px-4 py-2 font-mono text-[11px]">${escapeHtml(JSON.stringify(l.newValue || {}))}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSettings() {
+    return `
+      <div class="space-y-6">
+        <h1 class="text-xl font-bold text-[#0F2942]">System Settings &amp; IndexedDB</h1>
+        <div class="bg-white rounded-xl border p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-[#0F2942]">Browser IndexedDB Storage (<code>${DB_NAME}</code>)</div>
+            <div class="text-xs text-slate-500">All students, assessments, concessions, payments, receipts, and audit logs are persisted locally in IndexedDB.</div>
+          </div>
+          <button onclick="resetDemo()" class="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg">Reset Demo Data</button>
+        </div>
+
+        <form onsubmit="addDemoYear(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div><label class="block text-xs font-medium mb-1">Academic Year *</label><input id="dy-code" required placeholder="e.g. 2027-2028" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Start Date</label><input id="dy-start" type="date" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">End Date</label><input id="dy-end" type="date" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Academic Year</button>
+        </form>
+
+        <form onsubmit="addDemoCourse(event)" class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+          <div><label class="block text-xs font-medium mb-1">Course Code *</label><input id="dc-code" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Course Name *</label><input id="dc-name" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <div><label class="block text-xs font-medium mb-1">Stream</label><select id="dc-stream" class="w-full px-3 py-2 text-xs border rounded-lg"><option>REGULAR</option><option>DISTANCE</option></select></div>
+          <div><label class="block text-xs font-medium mb-1">Duration (Years) *</label><input id="dc-dur" type="number" min="1" max="10" value="3" required class="w-full px-3 py-2 text-xs border rounded-lg" /></div>
+          <button type="submit" class="px-4 py-2 bg-[#0F2942] text-white text-xs font-semibold rounded-lg">Add Course</button>
+        </form>
+      </div>
+    `;
+  }
+
+  async function addDemoYear(e) {
+    e.preventDefault();
+    await dbAdd('academic_years', { yearCode: document.getElementById('dy-code').value, startDate: document.getElementById('dy-start').value, endDate: document.getElementById('dy-end').value, isActive: true });
+    await refreshAllData(); showToast('Academic year added.'); render();
+  }
+
+  async function addDemoCourse(e) {
+    e.preventDefault();
+    await dbAdd('academic_courses', { courseCode: document.getElementById('dc-code').value, courseName: document.getElementById('dc-name').value, stream: document.getElementById('dc-stream').value, durationYears: Number(document.getElementById('dc-dur').value), isActive: true });
+    await refreshAllData(); showToast('Course added.'); render();
+  }
+
+  async function resetDemo() {
+    if (!confirm('Reset all demo data in IndexedDB back to initial state?')) return;
+    await seedDemoDataIfEmpty(true);
+    await refreshAllData();
+    showToast('Demo data reset in IndexedDB.');
+    render();
+  }
+
+  // =========================================================================
+  // 14. BOOTSTRAP
+  // =========================================================================
+  (async function init() {
+    await openDB();
+    await seedDemoDataIfEmpty(false);
+    await refreshAllData();
+    render();
+  })();
+  </script>
+</body>
 </html>
